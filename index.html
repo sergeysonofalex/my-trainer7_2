@@ -1,0 +1,1910 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Первые шаги в Python — Кибер-Тренажёр</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600;700&display=swap');
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg-deep:#050a12;--bg-card:#0d1625;--bg-input:#0a1220;
+  --neon-blue:#00d4ff;--neon-green:#00ff88;--neon-pink:#ff2d78;
+  --neon-amber:#ffaa00;--neon-purple:#b44fff;
+  --text-main:#c8ddf5;--text-dim:#5a7a99;--border:rgba(0,212,255,0.2);
+  --font-mono:'Share Tech Mono',monospace;--font-head:'Orbitron',sans-serif;--font-body:'Rajdhani',sans-serif;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg-deep);color:var(--text-main);font-family:var(--font-body);font-size:19px;line-height:1.7;min-height:100vh;overflow-x:hidden}
+body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.07) 2px,rgba(0,0,0,0.07) 4px);pointer-events:none;z-index:9999}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,212,255,0.025) 1px,transparent 1px),linear-gradient(90deg,rgba(0,212,255,0.025) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0}
+/* HEADER */
+#header{position:relative;z-index:10;text-align:center;padding:36px 20px 24px;border-bottom:1px solid var(--border)}
+.logo-line{font-family:var(--font-head);font-size:clamp(18px,5vw,34px);font-weight:900;letter-spacing:4px;color:var(--neon-blue);text-shadow:0 0 20px rgba(0,212,255,0.6),0 0 40px rgba(0,212,255,0.25);animation:flicker 5s infinite}
+.subtitle{font-family:var(--font-mono);font-size:14px;color:var(--text-dim);letter-spacing:3px;margin-top:6px;text-transform:uppercase}
+@keyframes flicker{0%,94%,100%{opacity:1}95%{opacity:.7}96%{opacity:1}97%{opacity:.5}}
+/* PROGRESS */
+#progress-bar-wrap{position:relative;z-index:10;padding:16px 24px;display:flex;align-items:center;gap:14px;border-bottom:1px solid var(--border)}
+.progress-label{font-family:var(--font-mono);font-size:13px;color:var(--neon-blue);white-space:nowrap}
+.progress-track{flex:1;height:6px;background:rgba(0,212,255,0.1);border-radius:3px;border:1px solid rgba(0,212,255,0.2);overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--neon-blue),var(--neon-green));border-radius:3px;transition:width .6s cubic-bezier(.4,0,.2,1);box-shadow:0 0 8px rgba(0,255,136,0.4);width:0%}
+.progress-score{font-family:var(--font-head);font-size:15px;color:var(--neon-green);min-width:60px;text-align:right}
+/* MODULE DOTS */
+.module-dots{display:flex;justify-content:center;gap:6px;padding:10px 20px;position:relative;z-index:10;flex-wrap:wrap}
+.m-dot{width:26px;height:26px;border-radius:50%;border:2px solid var(--text-dim);display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:12px;color:var(--text-dim);transition:all .3s}
+.m-dot.done{border-color:var(--neon-green);background:rgba(0,255,136,0.12);color:var(--neon-green);box-shadow:0 0 6px rgba(0,255,136,0.35)}
+.m-dot.active{border-color:var(--neon-blue);background:rgba(0,212,255,0.12);color:var(--neon-blue);animation:pdot 1.5s ease-in-out infinite}
+@keyframes pdot{0%,100%{box-shadow:0 0 6px rgba(0,212,255,0.5)}50%{box-shadow:0 0 16px rgba(0,212,255,0.9)}}
+/* MAIN */
+#app{position:relative;z-index:10;max-width:900px;margin:0 auto;padding:24px 16px 60px}
+/* MODULE CARD */
+.module-card{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:28px;margin-bottom:20px;display:none;animation:slideIn .4s ease-out;position:relative;overflow:hidden}
+.module-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--neon-blue),transparent)}
+.module-card.active{display:block}
+@keyframes slideIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.module-header{display:flex;align-items:flex-start;gap:14px;margin-bottom:16px}
+.module-num{font-family:var(--font-head);font-size:12px;color:var(--neon-blue);background:rgba(0,212,255,0.1);border:1px solid rgba(0,212,255,0.3);border-radius:4px;padding:3px 9px;white-space:nowrap;margin-top:4px}
+.module-title{font-family:var(--font-head);font-size:clamp(17px,3vw,23px);font-weight:700;color:#fff;letter-spacing:1px}
+.module-subtitle{font-size:15px;color:var(--text-dim);margin-top:3px;font-family:var(--font-mono)}
+/* SUBTASK DOTS */
+.subtask-bar{display:flex;gap:6px;margin-bottom:16px}
+.sb-dot{width:8px;height:8px;border-radius:50%;background:rgba(0,212,255,0.15);border:1px solid rgba(0,212,255,0.3);transition:all .3s}
+.sb-dot.sb-done{background:var(--neon-green);border-color:var(--neon-green);box-shadow:0 0 5px rgba(0,255,136,0.5)}
+.sb-dot.sb-active{background:var(--neon-blue);border-color:var(--neon-blue)}
+/* THEORY */
+.theory-box{background:rgba(0,212,255,0.04);border-left:3px solid var(--neon-blue);border-radius:0 8px 8px 0;padding:16px 20px;margin-bottom:18px;font-size:17px;line-height:1.7}
+.hl{color:var(--neon-green);font-weight:600}.ac{color:var(--neon-amber)}
+.ci{font-family:var(--font-mono);background:rgba(0,0,0,0.4);border:1px solid var(--border);padding:2px 7px;border-radius:4px;color:var(--neon-green);font-size:15px}
+.ei{font-size:24px;margin-bottom:6px}.mt8{margin-top:8px}
+/* TASK */
+.task-label{font-family:var(--font-mono);font-size:13px;color:var(--neon-amber);letter-spacing:2px;text-transform:uppercase;margin-bottom:8px}
+.task-desc{background:rgba(255,170,0,0.05);border:1px solid rgba(255,170,0,0.2);border-radius:8px;padding:14px 18px;margin-bottom:14px;font-size:17px;color:#e0c870}
+/* CODE EDITOR */
+.code-editor{background:#020810;border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-bottom:14px}
+.editor-topbar{background:#0a1220;padding:7px 12px;display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--border)}
+.dot-r{width:9px;height:9px;border-radius:50%;background:#ff5f57}.dot-y{width:9px;height:9px;border-radius:50%;background:#ffbd2e}.dot-g{width:9px;height:9px;border-radius:50%;background:#28ca41}
+.ef{font-family:var(--font-mono);font-size:11px;color:var(--text-dim);margin-left:5px}
+.editor-body{padding:14px;font-family:var(--font-mono);font-size:15px;line-height:1.8;color:#a8c0d8}
+.cl{display:flex;gap:10px}.ln{color:#2a4060;min-width:18px;text-align:right;user-select:none}
+.kw{color:#ff79c6}.fn{color:#50fa7b}.st{color:#f1fa8c}.va{color:#8be9fd}.nu{color:#bd93f9}.cm{color:#6272a4}.pa{color:#f8f8f2}
+/* IDLE */
+.idle-window{background:#1e1e2e;border:2px solid #3a3a5c;border-radius:8px;overflow:hidden;margin-bottom:14px;font-family:var(--font-mono)}
+.idle-topbar{background:#2a2a4a;padding:6px 12px;font-size:13px;color:#8888aa;border-bottom:1px solid #3a3a5c;display:flex;justify-content:space-between}
+.idle-output{padding:12px;min-height:70px;font-size:15px;line-height:1.7;color:#d0d0e8}
+.op{color:#50fa7b}.ot{color:#f8f8f2}.oi{color:#ffb86c}.or{color:#8be9fd}.oe{color:#ff5555}
+.idle-input-row{display:flex;align-items:center;padding:7px 12px;border-top:1px solid #3a3a5c;background:#161628;gap:7px}
+.idle-cursor{color:#50fa7b;font-size:15px}
+.idle-input-row input{background:transparent;border:none;outline:none;color:#ffb86c;font-family:var(--font-mono);font-size:15px;flex:1;caret-color:#ffb86c}
+/* DRAG */
+.drag-area{display:flex;gap:14px;margin-bottom:14px;flex-wrap:wrap}
+.drag-pool,.drag-drop-zone{flex:1;min-width:180px}
+.dpl,.dzl{font-family:var(--font-mono);font-size:12px;color:var(--text-dim);letter-spacing:2px;text-transform:uppercase;margin-bottom:7px}
+.drag-blocks{display:flex;flex-direction:column;gap:5px;min-height:30px}
+.drag-block{background:#0d1a2e;border:1px solid rgba(0,212,255,0.22);border-radius:6px;padding:10px 14px;font-family:var(--font-mono);font-size:14px;color:var(--neon-green);cursor:grab;user-select:none;transition:all .2s}
+.drag-block:hover{border-color:var(--neon-blue);background:rgba(0,212,255,0.07)}
+.drag-block.dragging{opacity:.4}
+.drop-zone{background:rgba(0,212,255,0.03);border:2px dashed rgba(0,212,255,0.2);border-radius:8px;min-height:100px;padding:7px;display:flex;flex-direction:column;gap:5px;transition:all .2s}
+.drop-zone.drag-over{border-color:var(--neon-blue);background:rgba(0,212,255,0.07)}
+.dze{display:flex;align-items:center;justify-content:center;height:70px;color:var(--text-dim);font-family:var(--font-mono);font-size:13px}
+/* QUIZ */
+.quiz-choices{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.qc{background:#0a1220;border:1px solid var(--border);border-radius:8px;padding:12px 16px;font-family:var(--font-mono);font-size:15px;cursor:pointer;transition:all .2s;color:var(--text-main);text-align:left}
+.qc:hover{border-color:var(--neon-blue);background:rgba(0,212,255,0.05)}
+.qc.correct{border-color:var(--neon-green);background:rgba(0,255,136,0.08);color:var(--neon-green)}
+.qc.wrong{border-color:var(--neon-pink);background:rgba(255,45,120,0.08);color:var(--neon-pink)}
+/* ERROR */
+.error-code-wrap{background:#020810;border:1px solid rgba(255,45,120,0.4);border-radius:8px;padding:14px;font-family:var(--font-mono);font-size:15px;margin-bottom:14px}
+.em{color:var(--neon-pink);text-decoration:underline wavy var(--neon-pink);cursor:pointer;font-weight:bold}
+.error-options{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.eb{background:#0a1220;border:1px solid var(--border);border-radius:6px;padding:9px 16px;font-family:var(--font-mono);font-size:14px;color:var(--text-main);cursor:pointer;transition:all .2s}
+.eb:hover{border-color:var(--neon-amber);color:var(--neon-amber)}
+.eb.ec{border-color:var(--neon-green);color:var(--neon-green);background:rgba(0,255,136,0.07)}
+.eb.ew{border-color:var(--neon-pink);color:var(--neon-pink);background:rgba(255,45,120,0.07)}
+/* CODE INPUT */
+.code-input{width:100%;background:#020810;border:1px solid var(--border);border-radius:8px;padding:12px;font-family:var(--font-mono);font-size:15px;color:var(--neon-green);outline:none;resize:vertical;transition:border-color .3s;line-height:1.7}
+.code-input:focus{border-color:var(--neon-blue);box-shadow:0 0 10px rgba(0,212,255,0.12)}
+/* BUTTONS */
+.btn-check{background:transparent;border:2px solid var(--neon-blue);border-radius:8px;padding:12px 26px;font-family:var(--font-head);font-size:14px;font-weight:700;letter-spacing:2px;color:var(--neon-blue);cursor:pointer;transition:all .3s;text-transform:uppercase}
+.btn-check:hover{background:rgba(0,212,255,0.08);box-shadow:0 0 18px rgba(0,212,255,0.25);transform:translateY(-1px)}
+.btn-next{background:transparent;border:2px solid var(--neon-green);border-radius:8px;padding:12px 26px;font-family:var(--font-head);font-size:14px;font-weight:700;letter-spacing:2px;color:var(--neon-green);cursor:pointer;transition:all .3s;text-transform:uppercase;display:none}
+.btn-next:hover{background:rgba(0,255,136,0.08);box-shadow:0 0 18px rgba(0,255,136,0.25);transform:translateY(-1px)}
+/* FEEDBACK */
+.feedback{border-radius:8px;padding:14px 18px;margin-top:12px;font-size:16px;display:none;animation:popIn .3s ease-out}
+.feedback.success{background:rgba(0,255,136,0.07);border:1px solid rgba(0,255,136,0.35);color:var(--neon-green);display:block}
+.feedback.error{background:rgba(255,45,120,0.07);border:1px solid rgba(255,45,120,0.35);color:var(--neon-pink);display:block}
+@keyframes popIn{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}
+/* STARS */
+.sim-run-btn{background:transparent;border:2px solid var(--neon-green);border-radius:8px;padding:10px 22px;font-family:var(--font-head);font-size:13px;font-weight:700;letter-spacing:2px;color:var(--neon-green);cursor:pointer;transition:all .3s;text-transform:uppercase}
+.sim-run-btn:hover{background:rgba(0,255,136,0.1);box-shadow:0 0 16px rgba(0,255,136,0.3)}
+.sim-wrap{margin-top:14px;display:none}
+.sim-wrap.visible{display:block}
+.star-anim{position:fixed;pointer-events:none;z-index:9998;font-size:22px;animation:floatUp 1.4s ease-out forwards}
+@keyframes floatUp{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-110px) scale(1.4)}}
+/* MISC */
+.sep{border:none;border-top:1px solid var(--border);margin:18px 0}
+.key{display:inline-block;background:#1a2840;border:1px solid #2a4060;border-bottom:3px solid #0a1020;border-radius:4px;padding:2px 9px;font-family:var(--font-mono);font-size:13px;color:#7090b0}
+.action-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}
+.hint-box{background:rgba(180,79,255,0.05);border:1px solid rgba(180,79,255,0.22);border-radius:8px;padding:12px 16px;font-size:15px;color:#c898ff;margin-top:10px;display:none;user-select:none;-webkit-user-select:none;-moz-user-select:none}
+.hint-toggle{background:transparent;border:1px solid rgba(180,79,255,0.28);border-radius:6px;padding:7px 14px;font-family:var(--font-mono);font-size:13px;color:#c898ff;cursor:pointer;transition:all .2s}
+.hint-toggle:hover{background:rgba(180,79,255,0.08)}
+.fingers-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:14px}
+.finger-card{background:#0a1220;border:1px solid var(--border);border-radius:8px;padding:10px;text-align:center;transition:all .3s}
+.finger-card.done-step{border-color:var(--neon-green);box-shadow:0 0 8px rgba(0,255,136,0.18)}
+.fi{font-size:24px;margin-bottom:6px}.fn2{font-family:var(--font-head);font-size:11px;color:var(--neon-blue);letter-spacing:1px;text-transform:uppercase;margin-bottom:2px}.fd{font-size:13px;color:var(--text-dim)}
+.g{color:var(--neon-green)}.b{color:var(--neon-blue)}.a{color:var(--neon-amber)}.pk{color:var(--neon-pink)}
+.mt16{margin-top:16px}.mb14{margin-bottom:14px}
+/* SUCCESS */
+#success-screen{display:none;text-align:center;padding:40px 20px;animation:slideIn .5s ease-out}
+.success-badge{font-size:70px;margin-bottom:16px;animation:badgePop .5s ease-out .2s both}
+@keyframes badgePop{from{transform:scale(0) rotate(-15deg)}to{transform:scale(1) rotate(0)}}
+.success-title{font-family:var(--font-head);font-size:clamp(20px,5vw,32px);font-weight:900;color:var(--neon-green);text-shadow:0 0 28px rgba(0,255,136,0.5);letter-spacing:3px;margin-bottom:10px}
+.success-score{font-family:var(--font-head);font-size:50px;color:var(--neon-blue);text-shadow:0 0 28px rgba(0,212,255,0.5);margin-bottom:8px}
+.success-msg{font-size:17px;color:var(--text-dim);max-width:480px;margin:0 auto 24px}
+.rank-badge{display:inline-block;background:rgba(180,79,255,0.12);border:2px solid var(--neon-purple);border-radius:10px;padding:10px 26px;font-family:var(--font-head);font-size:13px;color:var(--neon-purple);letter-spacing:3px;text-transform:uppercase;margin-bottom:24px}
+.skills-earned{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:24px}
+.skill-tag{background:rgba(0,212,255,0.07);border:1px solid rgba(0,212,255,0.28);border-radius:20px;padding:5px 12px;font-family:var(--font-mono);font-size:11px;color:var(--neon-blue)}
+.btn-restart{background:transparent;border:2px solid var(--neon-purple);border-radius:8px;padding:12px 32px;font-family:var(--font-head);font-size:13px;font-weight:700;letter-spacing:2px;color:var(--neon-purple);cursor:pointer;transition:all .3s;text-transform:uppercase}
+.btn-restart:hover{background:rgba(180,79,255,0.12);box-shadow:0 0 22px rgba(180,79,255,0.35)}
+</style>
+</head>
+<body>
+
+<div id="header">
+  <div class="logo-line">ПЕРВЫЕ ШАГИ В PYTHON</div>
+  <div class="subtitle">Cyber Training Module v2.0 // 30 заданий // 10 модулей</div>
+</div>
+<div id="progress-bar-wrap">
+  <span class="progress-label">ПРОГРЕСС</span>
+  <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+  <span class="progress-score" id="score-display">0 / 30</span>
+</div>
+<div class="module-dots" id="module-dots"></div>
+
+<div id="app">
+
+<!-- ═══ МОДУЛЬ 1: Архитектура кода ═══ -->
+<div class="module-card active" id="mod-1">
+  <div class="module-header">
+    <div class="module-num">МОДУЛЬ 01</div>
+    <div><div class="module-title">Архитектура кода</div><div class="module-subtitle">// Как Python читает программу</div></div>
+  </div>
+  <div class="subtask-bar"><div class="sb-dot sb-active" id="m1s1"></div><div class="sb-dot" id="m1s2"></div><div class="sb-dot" id="m1s3"></div></div>
+  <div class="theory-box">
+    <div class="ei">📖</div>
+    <p>Python читает программу <span class="hl">сверху вниз</span>, строчка за строчкой. Каждая строка — одна команда. Нельзя писать две команды в одну строку — Python запутается.</p>
+  </div>
+  <div id="m1t1">
+    <div class="task-label">⚡ Задание 1 из 3 — Drag &amp; Drop</div>
+    <div class="task-desc">Собери программу: сначала «Запуск...», потом «Загрузка...», потом «Готово!»</div>
+    <div class="drag-area">
+      <div class="drag-pool"><div class="dpl">Блоки кода</div>
+        <div class="drag-blocks" id="pool-1-1">
+          <div class="drag-block" draggable="true" data-val="c">print('Готово!')</div>
+          <div class="drag-block" draggable="true" data-val="a">print('Запуск...')</div>
+          <div class="drag-block" draggable="true" data-val="b">print('Загрузка...')</div>
+        </div>
+      </div>
+      <div class="drag-drop-zone"><div class="dzl">Твоя программа</div>
+        <div class="drop-zone" id="drop-1-1" ondragover="event.preventDefault();this.classList.add('drag-over')" ondragleave="this.classList.remove('drag-over')" ondrop="handleDrop(event,'drop-1-1','pool-1-1')">
+          <div class="dze" id="drop-1-1-hint">Перетащи блоки сюда</div>
+        </div>
+      </div>
+    </div>
+    <div class="action-row">
+      <button class="btn-check" onclick="checkDrop11()">ПРОВЕРИТЬ</button>
+      <button class="hint-toggle" onclick="toggleHint('h-11')">Подсказка</button>
+    </div>
+    <div class="hint-box" id="h-11">💡 Порядок: Запуск → Загрузка → Готово. Python выполняет строки сверху вниз!</div>
+  </div>
+  <div id="m1t2" style="display:none">
+    <hr class="sep">
+    <div class="task-label">⚡ Задание 2 из 3 — Выбор</div>
+    <div class="task-desc">Какой код выведет три строки по очереди?</div>
+    <div class="quiz-choices" id="q1-2">
+      <button class="qc" onclick="pickQ('q1-2',this,false,'fb-1','m1t2','m1t3','m1s2','m1s3')">print("Раз") print("Два") print("Три")</button>
+      <button class="qc" onclick="pickQ('q1-2',this,true,'fb-1','m1t2','m1t3','m1s2','m1s3')" data-correct="true">print("Раз") — новая строка — print("Два") — новая строка — print("Три")</button>
+      <button class="qc" onclick="pickQ('q1-2',this,false,'fb-1','m1t2','m1t3','m1s2','m1s3')">print("Раз, Два, Три")</button>
+    </div>
+  </div>
+  <div id="m1t3" style="display:none">
+    <hr class="sep">
+    <div class="task-label">⚡ Задание 3 из 3 — Вопрос</div>
+    <div class="task-desc">Сколько команд выполнит Python?<br><span style="font-family:var(--font-mono);color:var(--neon-green)">print("A")<br>print("B")<br>print("C")</span></div>
+    <div class="quiz-choices" id="q1-3">
+      <button class="qc" onclick="pickQFin('q1-3',this,false,'fb-1',1)">1 команду</button>
+      <button class="qc" onclick="pickQFin('q1-3',this,false,'fb-1',1)">2 команды</button>
+      <button class="qc" onclick="pickQFin('q1-3',this,true,'fb-1',1)" data-correct="true">3 команды</button>
+    </div>
+  </div>
+  <div class="action-row"><button class="btn-next" id="next-1" onclick="goNext(1)">СЛЕДУЮЩИЙ МОДУЛЬ →</button></div>
+  <div class="feedback" id="fb-1"></div>
+</div>
+
+<!-- ═══ МОДУЛЬ 2: print() ═══ -->
+<div class="module-card" id="mod-2">
+  <div class="module-header">
+    <div class="module-num">МОДУЛЬ 02</div>
+    <div><div class="module-title">Функция print()</div><div class="module-subtitle">// Команда вывода текста на экран</div></div>
+  </div>
+  <div class="subtask-bar"><div class="sb-dot sb-active" id="m2s1"></div><div class="sb-dot" id="m2s2"></div><div class="sb-dot" id="m2s3"></div></div>
+  <div class="theory-box">
+    <div class="ei">🖥️</div>
+    <p><span class="ci">print()</span> — команда, которая выводит текст на экран. Текст пишется <span class="hl">в кавычках</span> внутри круглых скобок.</p>
+    <p class="mt8">Кавычки на клавиатуре: переключись на <span class="hl">русскую раскладку</span> и нажми <span class="key">Shift</span> + <span class="key">2</span> — появятся кавычки <span class="ci">"</span>. На английской раскладке та же кнопка даёт <span class="ac">@</span> — это неправильно!</p>
+    <p class="mt8"><span class="ac">Важно:</span> каждую открытую скобку и кавычку нужно закрыть!</p>
+  </div>
+  <div id="m2t1">
+    <div class="task-label">⚡ Задание 1 из 3 — Выбор</div>
+    <div class="task-desc">Какая строка выведет слово «Привет» на экран?</div>
+    <div class="quiz-choices" id="q2-1">
+      <button class="qc" onclick="pickQ('q2-1',this,false,'fb-2','m2t1','m2t2','m2s1','m2s2')">print(Привет)</button>
+      <button class="qc" onclick="pickQ('q2-1',this,true,'fb-2','m2t1','m2t2','m2s1','m2s2')" data-correct="true">print("Привет")</button>
+      <button class="qc" onclick="pickQ('q2-1',this,false,'fb-2','m2t1','m2t2','m2s1','m2s2')">Print("Привет")</button>
+      <button class="qc" onclick="pickQ('q2-1',this,false,'fb-2','m2t1','m2t2','m2s1','m2s2')">print["Привет"]</button>
+    </div>
+  </div>
+  <div id="m2t2" style="display:none">
+    <hr class="sep">
+    <div class="task-label">⚡ Задание 2 из 3 — Напиши код</div>
+    <div class="task-desc">Напиши команду, которая выведет слово «Python» на экран:</div>
+    <textarea class="code-input" id="inp-2-2" rows="2" placeholder='print("Python")'></textarea>
+    <div class="action-row">
+      <button class="sim-run-btn" id="sim-2-2-btn" onclick="runSim22()">▶ ЗАПУСТИТЬ</button>
+      <button class="hint-toggle" onclick="toggleHint('h-22')">Подсказка</button>
+    </div>
+    <div class="hint-box" id="h-22">💡 print("Python") — именно так, без опечаток!</div>
+    <div class="sim-wrap" id="sim-2-2"></div>
+  </div>
+  <div id="m2t3" style="display:none">
+    <hr class="sep">
+    <div class="task-label">⚡ Задание 3 из 3 — Что выведет?</div>
+    <div class="task-desc">Что выведет этот код?<br><span style="font-family:var(--font-mono);color:var(--neon-green)">print("2 + 2")</span></div>
+    <div class="quiz-choices" id="q2-3">
+      <button class="qc" onclick="pickQFin('q2-3',this,false,'fb-2',2)">4</button>
+      <button class="qc" onclick="pickQFin('q2-3',this,true,'fb-2',2)" data-correct="true">2 + 2</button>
+      <button class="qc" onclick="pickQFin('q2-3',this,false,'fb-2',2)">Ошибку</button>
+    </div>
+  </div>
+  <div class="action-row"><button class="btn-next" id="next-2" onclick="goNext(2)">СЛЕДУЮЩИЙ МОДУЛЬ →</button></div>
+  <div class="feedback" id="fb-2"></div>
+</div>
+
+<!-- ═══ МОДУЛЬ 3: Переменные ═══ -->
+<div class="module-card" id="mod-3">
+  <div class="module-header">
+    <div class="module-num">МОДУЛЬ 03</div>
+    <div><div class="module-title">Переменные</div><div class="module-subtitle">// Именованные хранилища данных</div></div>
+  </div>
+  <div class="subtask-bar"><div class="sb-dot sb-active" id="m3s1"></div><div class="sb-dot" id="m3s2"></div><div class="sb-dot" id="m3s3"></div></div>
+  <div class="theory-box">
+    <div class="ei">📦</div>
+    <p>Переменная — это <span class="hl">именованное хранилище данных</span>. Придумываем имя, кладём значение через знак <span class="ci">=</span>.</p>
+    <p class="mt8"><span class="ac">Правило:</span> сначала создаём переменную, потом используем. Нарушишь порядок — Python выдаст ошибку NameError.</p>
+    <p class="mt8">⚠️ Имена переменных пишем <span class="hl">латинскими буквами</span>: <span class="ci">name</span>, <span class="ci">age</span>, <span class="ci">city</span>. Русские буквы в именах — плохая практика, коллеги не оценят!</p>
+  </div>
+  <div class="code-editor mb14">
+    <div class="editor-topbar"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span><span class="ef">variables.py</span></div>
+    <div class="editor-body">
+      <div class="cl"><span class="ln">1</span><span><span class="va">name</span> = <span class="st">"Артём"</span></span></div>
+      <div class="cl"><span class="ln">2</span><span><span class="va">age</span> = <span class="nu">11</span></span></div>
+      <div class="cl"><span class="ln">3</span><span><span class="fn">print</span><span class="pa">(</span><span class="va">name</span><span class="pa">)</span>    <span class="cm"># выведет: Артём</span></span></div>
+      <div class="cl"><span class="ln">4</span><span><span class="fn">print</span><span class="pa">(</span><span class="va">age</span><span class="pa">)</span>     <span class="cm"># выведет: 11</span></span></div>
+    </div>
+  </div>
+  <div id="m3t1">
+    <div class="task-label">⚡ Задание 1 из 3 — Drag &amp; Drop</div>
+    <div class="task-desc">Собери программу: создай переменную <code style="font-family:var(--font-mono);color:var(--neon-green)">city</code>, потом выведи её. Используй только 2 нужных блока.</div>
+    <div class="drag-area">
+      <div class="drag-pool"><div class="dpl">Блоки кода</div>
+        <div class="drag-blocks" id="pool-3-1">
+          <div class="drag-block" draggable="true" data-val="print_var">print(city)</div>
+          <div class="drag-block" draggable="true" data-val="assign">city = "Москва"</div>
+          <div class="drag-block" draggable="true" data-val="print_str">print("city")</div>
+        </div>
+      </div>
+      <div class="drag-drop-zone"><div class="dzl">Твоя программа</div>
+        <div class="drop-zone" id="drop-3-1" ondragover="event.preventDefault();this.classList.add('drag-over')" ondragleave="this.classList.remove('drag-over')" ondrop="handleDrop(event,'drop-3-1','pool-3-1')">
+          <div class="dze" id="drop-3-1-hint">Перетащи 2 нужных блока</div>
+        </div>
+      </div>
+    </div>
+    <div class="action-row">
+      <button class="btn-check" onclick="checkDrop31()">ПРОВЕРИТЬ</button>
+      <button class="hint-toggle" onclick="toggleHint('h-31')">Подсказка</button>
+    </div>
+    <div class="hint-box" id="h-31">💡 Нужно 2 блока: сначала присваивание (=), потом print без кавычек у имени переменной.</div>
+  </div>
+  <div id="m3t2" style="display:none">
+    <hr class="sep">
+    <div class="task-label">⚡ Задание 2 из 3 — Что выведет?</div>
+    <div class="task-desc">Что выведет программа?<br><span style="font-family:var(--font-mono);color:var(--neon-green)">x = 5<br>print(x)</span></div>
+    <div class="quiz-choices" id="q3-2">
+      <button class="qc" onclick="pickQ('q3-2',this,false,'fb-3','m3t2','m3t3','m3s2','m3s3')">"x"</button>
+      <button class="qc" onclick="pickQ('q3-2',this,true,'fb-3','m3t2','m3t3','m3s2','m3s3')" data-correct="true">5</button>
+      <button class="qc" onclick="pickQ('q3-2',this,false,'fb-3','m3t2','m3t3','m3s2','m3s3')">x</button>
+      <button class="qc" onclick="pickQ('q3-2',this,false,'fb-3','m3t2','m3t3','m3s2','m3s3')">Ошибку</button>
+    </div>
+  </div>
+  <div id="m3t3" style="display:none">
+    <hr class="sep">
+    <div class="task-label">⚡ Задание 3 из 3 — Напиши код</div>
+    <div class="task-desc">Создай переменную <span style="color:var(--neon-green);font-family:var(--font-mono)">school</span> со значением «Школа 42» и выведи её (2 строки кода):</div>
+    <textarea class="code-input" id="inp-3-3" rows="3" placeholder="school = ...&#10;print(...)"></textarea>
+    <div class="action-row">
+      <button class="sim-run-btn" onclick="runSim('sim-3-3','inp-3-3',[],'fb-3',{mustOutput:true,onSuccess:()=>{showFB('fb-3','success','✅ Отлично! Переменная создана и выведена. Нажми «Далее».');stars();dotDone('m3s3');addScore();showNext(3);}})">▶ ЗАПУСТИТЬ</button>
+      <button class="hint-toggle" onclick="toggleHint('h-33')">Подсказка</button>
+    </div>
+    <div class="hint-box" id="h-33">💡 school = "Школа 42"<br>print(school)</div>
+    <div class="sim-wrap" id="sim-3-3"></div>
+  </div>
+  <div class="action-row"><button class="btn-next" id="next-3" onclick="goNext(3)">СЛЕДУЮЩИЙ МОДУЛЬ →</button></div>
+  <div class="feedback" id="fb-3"></div>
+</div>
+
+<!-- ═══ МОДУЛЬ 4: input() и int() ═══ -->
+<div class="module-card" id="mod-4">
+  <div class="module-header">
+    <div class="module-num">МОДУЛЬ 04</div>
+    <div><div class="module-title">input() и int()</div><div class="module-subtitle">// Программа слушает пользователя</div></div>
+  </div>
+  <div class="subtask-bar"><div class="sb-dot sb-active" id="m4s1"></div><div class="sb-dot" id="m4s2"></div><div class="sb-dot" id="m4s3"></div></div>
+  <div class="theory-box">
+    <div class="ei">👂</div>
+    <p><span class="ci">input()</span> — команда ввода данных. В скобках пишем <span class="hl">вопрос</span> для пользователя, а ответ он вводит только после запуска программы.</p>
+    <p class="mt8"><span class="ci">int()</span> — конвертер типов. <span class="ac">input() всегда возвращает текст</span>, а для математики нужно число. int() делает перевод текст → число.</p>
+  </div>
+  <div class="code-editor mb14">
+    <div class="editor-topbar"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span><span class="ef">input_demo.py</span></div>
+    <div class="editor-body">
+      <div class="cl"><span class="ln">1</span><span><span class="va">age</span> = <span class="fn">int</span><span class="pa">(</span><span class="fn">input</span><span class="pa">(</span><span class="st">"Сколько лет? "</span><span class="pa">))</span></span></div>
+      <div class="cl"><span class="ln">2</span><span><span class="fn">print</span><span class="pa">(</span><span class="st">"Через год:"</span>, <span class="va">age</span> + <span class="nu">1</span><span class="pa">)</span></span></div>
+    </div>
+  </div>
+  <div id="m4t1">
+    <div class="task-label">⚡ Задание 1 из 3 — Симулятор IDLE</div>
+    <div class="task-desc">Программа запущена и спрашивает имя. Нажми «Запустить» и введи любое имя:</div>
+    <div class="idle-window">
+      <div class="idle-topbar"><span>Python 3.11 Shell</span><span>F5 — Run</span></div>
+      <div class="idle-output" id="idle-4-out"><div class="op">&gt;&gt;&gt; </div></div>
+      <div class="idle-input-row" id="idle-4-row" style="display:none">
+        <span class="idle-cursor">&gt;&gt;&gt;</span>
+        <input type="text" id="idle-4-inp" placeholder="Введи имя, нажми Enter" onkeydown="if(event.key==='Enter')runIdle4()">
+        <button class="eb" onclick="runIdle4()" style="padding:3px 10px;font-size:11px">Enter</button>
+      </div>
+    </div>
+    <div class="action-row">
+      <button class="btn-check" id="idle4-start" onclick="startIdle4()">▶ ЗАПУСТИТЬ</button>
+      <button class="hint-toggle" onclick="toggleHint('h-41')">Подсказка</button>
+    </div>
+    <div class="hint-box" id="h-41">💡 Нажми «Запустить», программа задаст вопрос — введи любое имя в поле ввода.</div>
+  </div>
+  <div id="m4t2" style="display:none">
+    <hr class="sep">
+    <div class="task-label">⚡ Задание 2 из 3 — Выбор</div>
+    <div class="task-desc">Зачем нужен int() в строке <span style="font-family:var(--font-mono);color:var(--neon-green)">age = int(input("Лет? "))</span>?</div>
+    <div class="quiz-choices" id="q4-2">
+      <button class="qc" onclick="pickQ('q4-2',this,false,'fb-4','m4t2','m4t3','m4s2','m4s3')">Чтобы красиво выглядело</button>
+      <button class="qc" onclick="pickQ('q4-2',this,true,'fb-4','m4t2','m4t3','m4s2','m4s3')" data-correct="true">input() возвращает текст, а для математики нужно число — int() делает перевод</button>
+      <button class="qc" onclick="pickQ('q4-2',this,false,'fb-4','m4t2','m4t3','m4s2','m4s3')">Python не понимает input() без int()</button>
+    </div>
+  </div>
+  <div id="m4t3" style="display:none">
+    <hr class="sep">
+    <div class="task-label">⚡ Задание 3 из 3 — Drag &amp; Drop</div>
+    <div class="task-desc">Собери программу: ввод числа, вывод его квадрата (n × n):</div>
+    <div class="drag-area">
+      <div class="drag-pool"><div class="dpl">Блоки кода</div>
+        <div class="drag-blocks" id="pool-4-3">
+          <div class="drag-block" draggable="true" data-val="calc">print(n * n)</div>
+          <div class="drag-block" draggable="true" data-val="inp_int">n = int(input("Число: "))</div>
+          <div class="drag-block" draggable="true" data-val="inp_str">n = input("Число: ")</div>
+        </div>
+      </div>
+      <div class="drag-drop-zone"><div class="dzl">Твоя программа</div>
+        <div class="drop-zone" id="drop-4-3" ondragover="event.preventDefault();this.classList.add('drag-over')" ondragleave="this.classList.remove('drag-over')" ondrop="handleDrop(event,'drop-4-3','pool-4-3')">
+          <div class="dze" id="drop-4-3-hint">Перетащи 2 блока</div>
+        </div>
+      </div>
+    </div>
+    <div class="action-row">
+      <button class="btn-check" onclick="checkDropFin('4-3',['inp_int','calc'],'fb-4',4)">ПРОВЕРИТЬ</button>
+      <button class="hint-toggle" onclick="toggleHint('h-43')">Подсказка</button>
+    </div>
+    <div class="hint-box" id="h-43">💡 Для математики нужен int(input(...)). Потом print(n * n) посчитает квадрат.</div>
+  </div>
+  <div class="action-row"><button class="btn-next" id="next-4" onclick="goNext(4)">СЛЕДУЮЩИЙ МОДУЛЬ →</button></div>
+  <div class="feedback" id="fb-4"></div>
+</div>
+
+<!-- ═══ МОДУЛЬ 5: Найди ошибку ═══ -->
+<div class="module-card" id="mod-5">
+  <div class="module-header">
+    <div class="module-num">МОДУЛЬ 05</div>
+    <div><div class="module-title">Найди ошибку</div><div class="module-subtitle">// Debug Mode: активирован</div></div>
+  </div>
+  <div class="subtask-bar"><div class="sb-dot sb-active" id="m5s1"></div><div class="sb-dot" id="m5s2"></div><div class="sb-dot" id="m5s3"></div></div>
+  <div class="theory-box">
+    <div class="ei">🔍</div>
+    <p>Частые ошибки: <span class="hl">лишние скобки</span>, <span class="hl">неправильный регистр</span> (Print вместо print), <span class="hl">неверное использование input()</span>.</p>
+    <p class="mt8"><span class="ac">Python сам указывает строку с ошибкой</span> — красный текст в окне Shell.</p>
+  </div>
+  <!-- 5.1 — кликнуть на лишнюю скобку -->
+  <div id="m5t1">
+    <div class="task-label">⚡ Задание 1 из 3 — Лишняя скобка</div>
+    <div class="task-desc">В коде одна лишняя закрывающая скобка. Нажми на неё, чтобы убрать:</div>
+    <div class="error-code-wrap">
+      <div class="cl"><span class="ln">1</span><span class="fn">print</span><span class="pa">(</span><span class="st">"Привет, мир!"</span><span id="ep1" class="em pa" title="Нажми, если здесь ошибка" onclick="fixParen51()">)</span><span class="pa">)</span></div>
+    </div>
+    <div class="hint-box" id="h-51" style="display:block;margin-bottom:8px">💡 Нажми на лишний символ в коде.</div>
+  </div>
+  <!-- 5.2 — ошибка в input -->
+  <div id="m5t2" style="display:none">
+    <hr class="sep">
+    <div class="task-label">⚡ Задание 2 из 3 — Ошибка в input()</div>
+    <div class="task-desc">Ученик хотел спросить возраст. Что не так в коде?<br><span style="font-family:var(--font-mono);color:var(--neon-pink);display:block;margin-top:6px">age = input("5")</span></div>
+    <div class="error-options" id="err-52">
+      <button class="eb" onclick="pickErr('err-52',this,false,'fb-5','m5t2','m5t3','m5s2','m5s3')">"5" — неправильный тип кавычек</button>
+      <button class="eb" onclick="pickErr('err-52',this,true,'fb-5','m5t2','m5t3','m5s2','m5s3')" data-correct="true">Число 5 — готовый ответ, а нужен вопрос: input("Сколько лет?")</button>
+      <button class="eb" onclick="pickErr('err-52',this,false,'fb-5','m5t2','m5t3','m5s2','m5s3')">Не хватает int()</button>
+    </div>
+  </div>
+  <!-- 5.3 — регистр Print -->
+  <div id="m5t3" style="display:none">
+    <hr class="sep">
+    <div class="task-label">⚡ Задание 3 из 3 — Регистр букв</div>
+    <div class="task-desc">Программа выдаёт ошибку. Выбери правильное исправление:</div>
+    <div class="error-code-wrap">
+      <div class="cl"><span class="ln">1</span><span style="color:var(--neon-pink)">Print</span><span class="pa">(</span><span class="st">"Результат: 42"</span><span class="pa">)</span></div>
+    </div>
+    <div class="error-options" id="err-53">
+      <button class="eb" onclick="pickErrFin('err-53',this,false,'fb-5',5)">Нужны двойные кавычки</button>
+      <button class="eb" onclick="pickErrFin('err-53',this,true,'fb-5',5)" data-correct="true">Print → print (всегда маленькие буквы)</button>
+      <button class="eb" onclick="pickErrFin('err-53',this,false,'fb-5',5)">Не хватает import print</button>
+    </div>
+  </div>
+  <div class="action-row"><button class="btn-next" id="next-5" onclick="goNext(5)">СЛЕДУЮЩИЙ МОДУЛЬ →</button></div>
+  <div class="feedback" id="fb-5"></div>
+</div>
+
+<!-- ═══ МОДУЛЬ 6: Типы данных ═══ -->
+<div class="module-card" id="mod-6">
+  <div class="module-header">
+    <div class="module-num">МОДУЛЬ 06</div>
+    <div><div class="module-title">Типы данных</div><div class="module-subtitle">// Текст vs Числа</div></div>
+  </div>
+  <div class="subtask-bar"><div class="sb-dot sb-active" id="m6s1"></div><div class="sb-dot" id="m6s2"></div><div class="sb-dot" id="m6s3"></div></div>
+  <div class="theory-box">
+    <div class="ei">🔢</div>
+    <p>• <span class="ci">"текст"</span> — строка (str). Всегда в кавычках.<br>• <span class="ci">42</span> — целое число (int). Без кавычек.</p>
+    <p class="mt8"><span class="ac">Ловушка:</span> <span class="ci">"5" + "3"</span> = <span class="pk">"53"</span> (склеивание строк!), а <span class="ci">5 + 3</span> = <span class="g">8</span> (математика).</p>
+  </div>
+  <div id="m6t1">
+    <div class="task-label">⚡ Задание 1 из 3 — Что выведет?</div>
+    <div class="task-desc">Что выведет программа?<br><span style="font-family:var(--font-mono);color:var(--neon-green)">a = "10"<br>b = "5"<br>print(a + b)</span></div>
+    <div class="quiz-choices" id="q6-1">
+      <button class="qc" onclick="pickQ('q6-1',this,false,'fb-6','m6t1','m6t2','m6s1','m6s2')">15</button>
+      <button class="qc" onclick="pickQ('q6-1',this,true,'fb-6','m6t1','m6t2','m6s1','m6s2')" data-correct="true">105</button>
+      <button class="qc" onclick="pickQ('q6-1',this,false,'fb-6','m6t1','m6t2','m6s1','m6s2')">Ошибку</button>
+    </div>
+  </div>
+  <div id="m6t2" style="display:none">
+    <hr class="sep">
+    <div class="task-label">⚡ Задание 2 из 3 — Выбор</div>
+    <div class="task-desc">Что нужно изменить, чтобы получить математическую сумму?<br><span style="font-family:var(--font-mono);color:var(--neon-green)">a = input("Число: ")<br>b = input("Число: ")<br>print(a + b)</span></div>
+    <div class="quiz-choices" id="q6-2">
+      <button class="qc" onclick="pickQ('q6-2',this,false,'fb-6','m6t2','m6t3','m6s2','m6s3')">Ничего, всё верно</button>
+      <button class="qc" onclick="pickQ('q6-2',this,true,'fb-6','m6t2','m6t3','m6s2','m6s3')" data-correct="true">Обернуть input() в int(): a = int(input(...))</button>
+      <button class="qc" onclick="pickQ('q6-2',this,false,'fb-6','m6t2','m6t3','m6s2','m6s3')">Написать sum(a, b) вместо a + b</button>
+    </div>
+  </div>
+  <div id="m6t3" style="display:none">
+    <hr class="sep">
+    <div class="task-label">⚡ Задание 3 из 3 — Выбор</div>
+    <div class="task-desc">Какое выражение даст число 8 (а не текст "44")?</div>
+    <div class="quiz-choices" id="q6-3">
+      <button class="qc" onclick="pickQFin('q6-3',this,false,'fb-6',6)">"4" + "4"</button>
+      <button class="qc" onclick="pickQFin('q6-3',this,false,'fb-6',6)">int("4") + "4"</button>
+      <button class="qc" onclick="pickQFin('q6-3',this,true,'fb-6',6)" data-correct="true">int("4") + int("4")</button>
+    </div>
+  </div>
+  <div class="action-row"><button class="btn-next" id="next-6" onclick="goNext(6)">СЛЕДУЮЩИЙ МОДУЛЬ →</button></div>
+  <div class="feedback" id="fb-6"></div>
+</div>
+
+<!-- ═══ МОДУЛЬ 7: Арифметика ═══ -->
+<div class="module-card" id="mod-7">
+  <div class="module-header">
+    <div class="module-num">МОДУЛЬ 07</div>
+    <div><div class="module-title">Арифметика в Python</div><div class="module-subtitle">// Python как калькулятор</div></div>
+  </div>
+  <div class="subtask-bar"><div class="sb-dot sb-active" id="m7s1"></div><div class="sb-dot" id="m7s2"></div><div class="sb-dot" id="m7s3"></div></div>
+  <div class="theory-box">
+    <div class="ei">🧮</div>
+    <p>Операторы: <span class="ci">+</span> сложение, <span class="ci">-</span> вычитание, <span class="ci">*</span> умножение, <span class="ci">/</span> деление, <span class="ci">**</span> степень, <span class="ci">%</span> остаток от деления.</p>
+  </div>
+  <div class="code-editor mb14">
+    <div class="editor-topbar"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span><span class="ef">math.py</span></div>
+    <div class="editor-body">
+      <div class="cl"><span class="ln">1</span><span><span class="fn">print</span><span class="pa">(</span><span class="nu">2</span> ** <span class="nu">8</span><span class="pa">)</span>   <span class="cm"># 256</span></span></div>
+      <div class="cl"><span class="ln">2</span><span><span class="fn">print</span><span class="pa">(</span><span class="nu">17</span> % <span class="nu">5</span><span class="pa">)</span>  <span class="cm"># 2 (остаток)</span></span></div>
+    </div>
+  </div>
+  <div id="m7t1">
+    <div class="task-label">⚡ Задание 1 из 3 — Что выведет?</div>
+    <div class="task-desc">Что выведет <span style="font-family:var(--font-mono);color:var(--neon-green)">print(2 ** 3)</span>?</div>
+    <div class="quiz-choices" id="q7-1">
+      <button class="qc" onclick="pickQ('q7-1',this,false,'fb-7','m7t1','m7t2','m7s1','m7s2')">6</button>
+      <button class="qc" onclick="pickQ('q7-1',this,true,'fb-7','m7t1','m7t2','m7s1','m7s2')" data-correct="true">8</button>
+      <button class="qc" onclick="pickQ('q7-1',this,false,'fb-7','m7t1','m7t2','m7s1','m7s2')">23</button>
+    </div>
+  </div>
+  <div id="m7t2" style="display:none">
+    <hr class="sep">
+    <div class="task-label">⚡ Задание 2 из 3 — Напиши код</div>
+    <div class="task-desc">Напиши одну строку кода, которая выведет остаток от деления 17 на 5:</div>
+    <textarea class="code-input" id="inp-7-2" rows="2" placeholder="print(17 % 5)"></textarea>
+    <div class="action-row">
+      <button class="sim-run-btn" onclick="runSim('sim-7-2','inp-7-2',[],'fb-7',{expectOutput:'2',onSuccess:()=>{showFB('fb-7','success','✅ Правильно! 17 % 5 = 2. Нажми «Далее».');stars();dotDone('m7s2');addScore();showSubNext('fb-7','m7t2','m7t3','m7s3');}})">▶ ЗАПУСТИТЬ</button>
+      <button class="hint-toggle" onclick="toggleHint('h-72')">Подсказка</button>
+    </div>
+    <div class="hint-box" id="h-72">💡 Оператор остатка — %. Пример: print(17 % 5) выведет 2.</div>
+    <div class="sim-wrap" id="sim-7-2"></div>
+  </div>
+  <div id="m7t3" style="display:none">
+    <hr class="sep">
+    <div class="task-label">⚡ Задание 3 из 3 — Drag &amp; Drop</div>
+    <div class="task-desc">Собери программу: ввод двух чисел, вывод суммы и произведения:</div>
+    <div class="drag-area">
+      <div class="drag-pool"><div class="dpl">Блоки кода</div>
+        <div class="drag-blocks" id="pool-7-3">
+          <div class="drag-block" draggable="true" data-val="b">b = int(input("Второе: "))</div>
+          <div class="drag-block" draggable="true" data-val="s">print(a + b)</div>
+          <div class="drag-block" draggable="true" data-val="a">a = int(input("Первое: "))</div>
+          <div class="drag-block" draggable="true" data-val="m">print(a * b)</div>
+        </div>
+      </div>
+      <div class="drag-drop-zone"><div class="dzl">Твоя программа</div>
+        <div class="drop-zone" id="drop-7-3" ondragover="event.preventDefault();this.classList.add('drag-over')" ondragleave="this.classList.remove('drag-over')" ondrop="handleDrop(event,'drop-7-3','pool-7-3')">
+          <div class="dze" id="drop-7-3-hint">Перетащи все 4 блока</div>
+        </div>
+      </div>
+    </div>
+    <div class="action-row">
+      <button class="btn-check" onclick="checkDropFin('7-3',['a','b','s','m'],'fb-7',7)">ПРОВЕРИТЬ</button>
+      <button class="hint-toggle" onclick="toggleHint('h-73')">Подсказка</button>
+    </div>
+    <div class="hint-box" id="h-73">💡 Сначала ввод a, потом ввод b, потом вывод суммы, потом вывод произведения.</div>
+  </div>
+  <div class="action-row"><button class="btn-next" id="next-7" onclick="goNext(7)">СЛЕДУЮЩИЙ МОДУЛЬ →</button></div>
+  <div class="feedback" id="fb-7"></div>
+</div>
+
+<!-- ═══ МОДУЛЬ 8: Алгоритм 5 пальцев ═══ -->
+<div class="module-card" id="mod-8">
+  <div class="module-header">
+    <div class="module-num">МОДУЛЬ 08</div>
+    <div><div class="module-title">Алгоритм «5 пальцев»</div><div class="module-subtitle">// Система решения любой задачи</div></div>
+  </div>
+  <div class="subtask-bar"><div class="sb-dot sb-active" id="m8s1"></div><div class="sb-dot" id="m8s2"></div><div class="sb-dot" id="m8s3"></div></div>
+  <div class="theory-box">
+    <div class="ei">✋</div>
+    <p>Перед написанием кода — думаем по плану:<br>
+    <span class="b">1.</span> Что дано? &nbsp;<span class="b">2.</span> Что найти? &nbsp;<span class="b">3.</span> Формула &nbsp;<span class="b">4.</span> Пишем код &nbsp;<span class="b">5.</span> Запуск F5</p>
+  </div>
+  <div class="fingers-grid">
+    <div class="finger-card" id="fc-1"><div class="fi">👍</div><div class="fn2">Что дано?</div><div class="fd">Входные данные</div></div>
+    <div class="finger-card" id="fc-2"><div class="fi">☝️</div><div class="fn2">Что найти?</div><div class="fd">Что вывести</div></div>
+    <div class="finger-card" id="fc-3"><div class="fi">✌️</div><div class="fn2">Формула</div><div class="fd">На бумаге</div></div>
+    <div class="finger-card" id="fc-4"><div class="fi">🤟</div><div class="fn2">Код</div><div class="fd">Пишем</div></div>
+    <div class="finger-card" id="fc-5"><div class="fi">🖐️</div><div class="fn2">Запуск</div><div class="fd">F5 + проверка</div></div>
+  </div>
+  <div id="m8t1">
+    <div class="task-label">⚡ Задание 1 из 3 — Drag &amp; Drop</div>
+    <div class="task-desc">Расставь шаги алгоритма для задачи «найти площадь прямоугольника»:</div>
+    <div class="drag-area">
+      <div class="drag-pool"><div class="dpl">Шаги (перемешаны)</div>
+        <div class="drag-blocks" id="pool-8-1">
+          <div class="drag-block" draggable="true" data-val="e">▶ Запуск F5, проверка</div>
+          <div class="drag-block" draggable="true" data-val="c">📐 Формула: S = a × b</div>
+          <div class="drag-block" draggable="true" data-val="a">📥 Дано: стороны a и b</div>
+          <div class="drag-block" draggable="true" data-val="d">💻 Написать код</div>
+          <div class="drag-block" draggable="true" data-val="b">🎯 Найти: площадь S</div>
+        </div>
+      </div>
+      <div class="drag-drop-zone"><div class="dzl">Правильный порядок</div>
+        <div class="drop-zone" id="drop-8-1" ondragover="event.preventDefault();this.classList.add('drag-over')" ondragleave="this.classList.remove('drag-over')" ondrop="handleDrop(event,'drop-8-1','pool-8-1')">
+          <div class="dze" id="drop-8-1-hint">Перетащи все 5 шагов</div>
+        </div>
+      </div>
+    </div>
+    <div class="action-row">
+      <button class="btn-check" onclick="checkDrop81()">ПРОВЕРИТЬ</button>
+      <button class="hint-toggle" onclick="toggleHint('h-81')">Подсказка</button>
+    </div>
+    <div class="hint-box" id="h-81">💡 Дано → Найти → Формула → Код → Запуск</div>
+  </div>
+  <div id="m8t2" style="display:none">
+    <hr class="sep">
+    <div class="task-label">⚡ Задание 2 из 3 — Выбор</div>
+    <div class="task-desc">Задача: «вывести цену со скидкой 20%». Какой шаг идёт третьим?</div>
+    <div class="quiz-choices" id="q8-2">
+      <button class="qc" onclick="pickQ('q8-2',this,false,'fb-8','m8t2','m8t3','m8s2','m8s3')">Написать код на Python</button>
+      <button class="qc" onclick="pickQ('q8-2',this,false,'fb-8','m8t2','m8t3','m8s2','m8s3')">Определить что нужно найти (цену со скидкой)</button>
+      <button class="qc" onclick="pickQ('q8-2',this,true,'fb-8','m8t2','m8t3','m8s2','m8s3')" data-correct="true">Написать формулу: итог = цена × 0.8</button>
+    </div>
+  </div>
+  <div id="m8t3" style="display:none">
+    <hr class="sep">
+    <div class="task-label">⚡ Задание 3 из 3 — Напиши код</div>
+    <div class="task-desc">Напиши программу «площадь прямоугольника»: ввод a и b, вывод a * b:</div>
+    <textarea class="code-input" id="inp-8-3" rows="4" placeholder="a = int(input(...))&#10;b = int(input(...))&#10;print(...)"></textarea>
+    <div class="action-row">
+      <button class="sim-run-btn" onclick="runSim('sim-8-3','inp-8-3',[{label:'Сторона a',type:'int'},{label:'Сторона b',type:'int'}],'fb-8',{mustOutput:true,onSuccess:()=>{showFB('fb-8','success','✅ Программа работает! Площадь посчитана верно. Нажми следующий модуль.');stars();dotDone('m8s3');addScore();showNext(8);}})">▶ ЗАПУСТИТЬ</button>
+      <button class="hint-toggle" onclick="toggleHint('h-83')">Подсказка</button>
+    </div>
+    <div class="hint-box" id="h-83">
+      💡 <strong>Полный пример:</strong><br><br>
+      <span style="font-family:var(--font-mono);color:var(--neon-green);font-size:14px;line-height:2">
+        a = int(input("Сторона a: "))<br>
+        b = int(input("Сторона b: "))<br>
+        print(a * b)
+      </span><br><br>
+      <span style="color:var(--neon-amber)">int(input(...))</span> — сначала спрашиваем у пользователя (input), потом переводим текст в число (int), чтобы можно было перемножить.
+    </div>
+  </div>
+    <div class="sim-wrap" id="sim-8-3"></div>
+  <div class="action-row"><button class="btn-next" id="next-8" onclick="goNext(8)">СЛЕДУЮЩИЙ МОДУЛЬ →</button></div>
+  <div class="feedback" id="fb-8"></div>
+</div>
+
+<!-- ═══ МОДУЛЬ 9: Полная программа ═══ -->
+<div class="module-card" id="mod-9">
+  <div class="module-header">
+    <div class="module-num">МОДУЛЬ 09</div>
+    <div><div class="module-title">Настоящие программы</div><div class="module-subtitle">// Применяем всё вместе</div></div>
+  </div>
+  <div class="subtask-bar"><div class="sb-dot sb-active" id="m9s1"></div><div class="sb-dot" id="m9s2"></div><div class="sb-dot" id="m9s3"></div></div>
+  <div class="theory-box">
+    <div class="ei">🚀</div>
+    <p>Используем всё сразу: <span class="hl">переменные + input() + int() + арифметика + print()</span>. Это и есть настоящее программирование!</p>
+  </div>
+  <div id="m9t1">
+    <div class="task-label">⚡ Задание 1 из 3 — Программа «До 100»</div>
+    <div class="task-desc">
+      Напиши программу: спроси имя и возраст, посчитай через сколько лет будет 100 и выведи результат.<br><br>
+      <strong style="color:var(--neon-blue)">🔑 Ключевое правило — запомни раз и навсегда:</strong><br><br>
+      <span style="font-family:var(--font-mono);color:var(--neon-green)">name = input("Имя: ")</span>
+      <span style="color:#c8ddf5;display:block;margin:4px 0 10px 0;font-size:15px">→ <strong>Без int()</strong> — имя это <em>текст</em>. Мы не будем его складывать или вычитать, просто выводим на экран. Текст и должен остаться текстом.</span>
+      <span style="font-family:var(--font-mono);color:var(--neon-amber)">age = int(input("Лет: "))</span>
+      <span style="color:#c8ddf5;display:block;margin:4px 0 0 0;font-size:15px">→ <strong>С int()</strong> — возраст это <em>число</em>. Мы будем считать <code style="font-family:var(--font-mono);color:var(--neon-green)">100 - age</code>. Математику нельзя делать с текстом — нужен int()-перевод.</span>
+    </div>
+    <textarea class="code-input" id="inp-9-1" rows="5" placeholder="name = input(...)&#10;age = int(input(...))&#10;left = 100 - age&#10;print(...)"></textarea>
+    <div class="action-row">
+      <button class="sim-run-btn" onclick="runSim('sim-9-1','inp-9-1',[{label:'Имя',type:'str'},{label:'Возраст',type:'int'}],'fb-9',{mustOutput:true,onSuccess:()=>{showFB('fb-9','success','✅ Программа работает! name — без int (текст), age — с int (число для вычислений). Нажми «Далее».');stars();dotDone('m9s1');addScore();showSubNext('fb-9','m9t1','m9t2','m9s2');}})">▶ ЗАПУСТИТЬ</button>
+      <button class="hint-toggle" onclick="toggleHint('h-91')">Подсказка</button>
+    </div>
+    <div class="hint-box" id="h-91">💡 name = input("Имя: ")<br>age = int(input("Лет: "))<br>left = 100 - age<br>print(name, left)</div>
+    <div class="sim-wrap" id="sim-9-1"></div>
+  </div>
+  <div id="m9t2" style="display:none">
+    <hr class="sep">
+    <div class="task-label">⚡ Задание 2 из 3 — Симулятор IDLE</div>
+    <div class="task-desc">Запусти программу расчёта скидки 20%. Введи цену товара числом (например, 500):</div>
+    <div class="idle-window">
+      <div class="idle-topbar"><span>Python 3.11 Shell</span><span>F5 — Run</span></div>
+      <div class="idle-output" id="idle-9-out"><div class="op">&gt;&gt;&gt; </div></div>
+      <div class="idle-input-row" id="idle-9-row" style="display:none">
+        <span class="idle-cursor">&gt;&gt;&gt;</span>
+        <input type="number" id="idle-9-inp" placeholder="Введи цену и нажми Enter" onkeydown="if(event.key==='Enter')runIdle9()">
+        <button class="eb" onclick="runIdle9()" style="padding:3px 10px;font-size:11px">Enter</button>
+      </div>
+    </div>
+    <div class="action-row">
+      <button class="btn-check" id="idle9-start" onclick="startIdle9()">▶ ЗАПУСТИТЬ</button>
+      <button class="hint-toggle" onclick="toggleHint('h-92')">Подсказка</button>
+    </div>
+    <div class="hint-box" id="h-92">💡 Введи любое положительное число, например 500.</div>
+  </div>
+  <div id="m9t3" style="display:none">
+    <hr class="sep">
+    <div class="task-label">⚡ Задание 3 из 3 — Программа «Периметр»</div>
+    <div class="task-desc">Напиши программу: ввод трёх сторон треугольника a, b, c. Вывод периметра (a + b + c):</div>
+    <textarea class="code-input" id="inp-9-3" rows="5" placeholder="a = int(input(...))&#10;...&#10;print(...)"></textarea>
+    <div class="action-row">
+      <button class="sim-run-btn" onclick="runSim('sim-9-3','inp-9-3',[{label:'Сторона a',type:'int'},{label:'Сторона b',type:'int'},{label:'Сторона c',type:'int'}],'fb-9',{mustOutput:true,onSuccess:()=>{showFB('fb-9','success','✅ Программа «Периметр» работает! Три ввода + сложение + вывод.');stars();dotDone('m9s3');addScore();showNext(9);}})">▶ ЗАПУСТИТЬ</button>
+      <button class="hint-toggle" onclick="toggleHint('h-93')">Подсказка</button>
+    </div>
+    <div class="hint-box" id="h-93">💡 a = int(input("a: "))<br>b = int(input("b: "))<br>c = int(input("c: "))<br>print(a + b + c)</div>
+    <div class="sim-wrap" id="sim-9-3"></div>
+  </div>
+  <div class="action-row"><button class="btn-next" id="next-9" onclick="goNext(9)">СЛЕДУЮЩИЙ МОДУЛЬ →</button></div>
+  <div class="feedback" id="fb-9"></div>
+</div>
+
+<!-- ═══ МОДУЛЬ 10: Техническая грамотность ═══ -->
+<div class="module-card" id="mod-10">
+  <div class="module-header">
+    <div class="module-num">МОДУЛЬ 10</div>
+    <div><div class="module-title">Техническая грамотность</div><div class="module-subtitle">// Сохранить → Запустить → Исправить</div></div>
+  </div>
+  <div class="subtask-bar"><div class="sb-dot sb-active" id="m10s1"></div><div class="sb-dot" id="m10s2"></div><div class="sb-dot" id="m10s3"></div></div>
+  <div class="theory-box">
+    <div class="ei">💾</div>
+    <p>• Сохранить файл: <span class="key">Ctrl</span>+<span class="key">S</span><br>
+    • Запустить в IDLE: <span class="key">F5</span><br>
+    • Имя файла — только <span class="hl">латиница без пробелов</span>: <span class="ci">my_code.py</span><br>
+    • Ошибки — <span class="ac">красный текст</span> в Shell с указанием строки</p>
+  </div>
+  <div id="m10t1">
+    <div class="task-label">⚡ Задание 1 из 3 — Горячие клавиши</div>
+    <div class="task-desc">Какое сочетание клавиш запускает программу в IDLE?</div>
+    <div class="quiz-choices" id="q10-1">
+      <button class="qc" onclick="pickQ('q10-1',this,false,'fb-10','m10t1','m10t2','m10s1','m10s2')">Ctrl + R</button>
+      <button class="qc" onclick="pickQ('q10-1',this,true,'fb-10','m10t1','m10t2','m10s1','m10s2')" data-correct="true">F5</button>
+      <button class="qc" onclick="pickQ('q10-1',this,false,'fb-10','m10t1','m10t2','m10s1','m10s2')">Ctrl + Enter</button>
+    </div>
+  </div>
+  <div id="m10t2" style="display:none">
+    <hr class="sep">
+    <div class="task-label">⚡ Задание 2 из 3 — Имя файла</div>
+    <div class="task-desc">Как правильно назвать файл с программой?</div>
+    <div class="quiz-choices" id="q10-2">
+      <button class="qc" onclick="pickQ('q10-2',this,false,'fb-10','m10t2','m10t3','m10s2','m10s3')">Моя программа.py</button>
+      <button class="qc" onclick="pickQ('q10-2',this,true,'fb-10','m10t2','m10t3','m10s2','m10s3')" data-correct="true">my_program.py</button>
+      <button class="qc" onclick="pickQ('q10-2',this,false,'fb-10','m10t2','m10t3','m10s2','m10s3')">1program.py</button>
+    </div>
+  </div>
+  <div id="m10t3" style="display:none">
+    <hr class="sep">
+    <div class="task-label">⚡ Задание 3 из 3 — Поиск ошибок</div>
+    <div class="task-desc">Программа выдаёт ошибку. Где её искать?</div>
+    <div class="quiz-choices" id="q10-3">
+      <button class="qc" onclick="pickQFin('q10-3',this,false,'fb-10',10)">Ошибка мигает прямо в файле .py</button>
+      <button class="qc" onclick="pickQFin('q10-3',this,true,'fb-10',10)" data-correct="true">Красный текст в окне Shell с номером строки</button>
+      <button class="qc" onclick="pickQFin('q10-3',this,false,'fb-10',10)">Нужно перезагрузить компьютер</button>
+    </div>
+  </div>
+  <div class="action-row"><button class="btn-next" id="next-10" onclick="checkAndShowSuccess()" style="display:none">🏆 ПОЛУЧИТЬ РЕЗУЛЬТАТ</button></div>
+  <div class="feedback" id="fb-10"></div>
+</div>
+
+<!-- SUCCESS -->
+<div id="success-screen">
+  <div class="success-badge">🏆</div>
+  <div class="success-title">МИССИЯ ВЫПОЛНЕНА!</div>
+  <div class="success-score" id="final-score">30 / 30</div>
+  <div class="success-msg" id="final-msg"></div>
+  <div class="rank-badge" id="rank-badge"></div>
+  <div id="score-details"></div>
+  <div class="skills-earned">
+    <span class="skill-tag">print()</span><span class="skill-tag">переменные</span><span class="skill-tag">input()</span>
+    <span class="skill-tag">int()</span><span class="skill-tag">типы данных</span><span class="skill-tag">арифметика</span>
+    <span class="skill-tag">алгоритм 5 пальцев</span><span class="skill-tag">отладка</span><span class="skill-tag">IDLE</span>
+  </div>
+  <button class="btn-restart" onclick="location.reload()">↺ ПРОЙТИ ЗАНОВО</button>
+</div>
+
+</div><!-- /app -->
+<script>
+/* ===== STATE ===== */
+const S = {
+  score:0, max:30, p5done:false, i4done:false, i9done:false,
+  current:1,
+  completed:new Set(),
+  // Трекинг попыток: taskId -> {attempts, solved}
+  attempts:{},
+};
+// Зарегистрировать попытку для задания
+function trackAttempt(taskId, success){
+  if(!S.attempts[taskId]) S.attempts[taskId]={attempts:0,solved:false};
+  S.attempts[taskId].attempts++;
+  if(success) S.attempts[taskId].solved=true;
+}
+// Рассчитать финальный балл 5-10 из 10
+function calcFinalScore(){
+  const total = Object.keys(S.attempts).length;
+  if(total===0) return {score:10,max:10,details:[]};
+  let points=0; const details=[];
+  for(const [id,d] of Object.entries(S.attempts)){
+    let p;
+    if(!d.solved) p=0;
+    else if(d.attempts===1) p=3;   // с первой попытки
+    else if(d.attempts===2) p=2;   // со второй
+    else p=1;                      // с третьей+
+    points+=p;
+    details.push({id,attempts:d.attempts,solved:d.solved,points:p});
+  }
+  const maxPoints = total*3;
+  // Нормируем в диапазон 5-10
+  const raw = Math.round(5 + (points/maxPoints)*5);
+  return {score:Math.min(10,Math.max(5,raw)), max:10, details};
+}
+
+/* ===== INIT ===== */
+(function init(){
+  const el = document.getElementById('module-dots');
+  for(let i=1;i<=10;i++){
+    const d = document.createElement('div');
+    d.className='m-dot'+(i===1?' active':''); d.id='dot-'+i; d.textContent=i;
+    d.title='Модуль '+i;
+    d.style.cursor='pointer';
+    d.addEventListener('click',()=>jumpToModule(i));
+    el.appendChild(d);
+  }
+  updateProg();
+  renderNavButtons();
+})();
+
+function updateProg(){
+  document.getElementById('progress-fill').style.width=(S.score/S.max*100)+'%';
+  document.getElementById('score-display').textContent=S.score+' / '+S.max;
+}
+function addScore(){ S.score=Math.min(S.score+1,S.max); updateProg(); }
+
+/* ===== NAVIGATION ===== */
+function goNext(n){
+  S.completed.add(n);
+  document.getElementById('mod-'+n).classList.remove('active');
+  document.getElementById('dot-'+n).classList.remove('active');
+  document.getElementById('dot-'+n).classList.add('done');
+  const nx=n+1;
+  if(nx<=10){
+    S.current=nx;
+    document.getElementById('mod-'+nx).classList.add('active');
+    document.getElementById('dot-'+nx).classList.add('active');
+    setTimeout(()=>document.getElementById('mod-'+nx).scrollIntoView({behavior:'smooth',block:'start'}),80);
+    renderNavButtons();
+  }
+}
+
+/* Переход к конкретному модулю */
+function jumpToModule(n){
+  // Скрыть текущий
+  document.getElementById('mod-'+S.current).classList.remove('active');
+  document.getElementById('dot-'+S.current).classList.remove('active');
+  if(S.completed.has(S.current))
+    document.getElementById('dot-'+S.current).classList.add('done');
+  // Показать новый
+  S.current=n;
+  document.getElementById('mod-'+n).classList.add('active');
+  const dot=document.getElementById('dot-'+n);
+  dot.classList.remove('done');
+  dot.classList.add('active');
+  // Если уже был завершён — вернуть done тоже (визуально done+active)
+  if(S.completed.has(n)) dot.classList.add('done');
+  setTimeout(()=>document.getElementById('mod-'+n).scrollIntoView({behavior:'smooth',block:'start'}),80);
+  renderNavButtons();
+}
+
+/* Отрисовать кнопки пред/след под каждым активным модулем */
+function renderNavButtons(){
+  // Удалить старые панели навигации
+  document.querySelectorAll('.mod-nav-row').forEach(el=>el.remove());
+  // Добавить к текущему активному модулю
+  const card=document.getElementById('mod-'+S.current);
+  if(!card) return;
+  const row=document.createElement('div');
+  row.className='mod-nav-row';
+  row.style.cssText='display:flex;gap:10px;margin-top:14px;padding-top:14px;border-top:1px solid rgba(0,212,255,0.15);flex-wrap:wrap;align-items:center;';
+  // Кнопка «Предыдущий»
+  if(S.current>1){
+    const bp=document.createElement('button');
+    bp.textContent='← МОДУЛЬ '+(S.current-1);
+    bp.style.cssText='background:transparent;border:1px solid var(--text-dim);border-radius:8px;padding:8px 18px;font-family:var(--font-head);font-size:11px;letter-spacing:1px;color:var(--text-dim);cursor:pointer;transition:all .3s;text-transform:uppercase;';
+    bp.onmouseover=()=>{ bp.style.borderColor='var(--neon-blue)'; bp.style.color='var(--neon-blue)'; };
+    bp.onmouseout=()=>{ bp.style.borderColor='var(--text-dim)'; bp.style.color='var(--text-dim)'; };
+    bp.onclick=()=>jumpToModule(S.current-1);
+    row.appendChild(bp);
+  }
+  // Распорка
+  const spacer=document.createElement('span');
+  spacer.style.flex='1';
+  row.appendChild(spacer);
+  // Кнопка «Следующий»
+  if(S.current<10){
+    const bn=document.createElement('button');
+    bn.textContent='МОДУЛЬ '+(S.current+1)+' →';
+    bn.style.cssText='background:transparent;border:1px solid var(--text-dim);border-radius:8px;padding:8px 18px;font-family:var(--font-head);font-size:11px;letter-spacing:1px;color:var(--text-dim);cursor:pointer;transition:all .3s;text-transform:uppercase;';
+    bn.onmouseover=()=>{ bn.style.borderColor='var(--neon-blue)'; bn.style.color='var(--neon-blue)'; };
+    bn.onmouseout=()=>{ bn.style.borderColor='var(--text-dim)'; bn.style.color='var(--text-dim)'; };
+    bn.onclick=()=>jumpToModule(S.current+1);
+    row.appendChild(bn);
+  }
+  card.appendChild(row);
+}
+
+/* ===== DRAG & DROP ===== */
+let dragSrc=null;
+document.addEventListener('dragstart',e=>{
+  if(e.target.classList.contains('drag-block')){
+    dragSrc=e.target; e.target.classList.add('dragging');
+    e.dataTransfer.effectAllowed='move';
+    e.dataTransfer.setData('text/plain',e.target.dataset.val);
+  }
+});
+document.addEventListener('dragend',e=>{
+  if(e.target.classList.contains('drag-block')) e.target.classList.remove('dragging');
+  document.querySelectorAll('.drop-zone').forEach(z=>z.classList.remove('drag-over'));
+});
+function makeDragBlock(val,text,dropId,poolId){
+  const nb=document.createElement('div');
+  nb.className='drag-block'; nb.draggable=true; nb.dataset.val=val; nb.textContent=text;
+  // Клик — вернуть в пул
+  nb.addEventListener('click',function(){
+    const zone=document.getElementById(dropId);
+    const pool=document.getElementById(poolId);
+    nb.remove();
+    const rb=makeDragBlock(val,text,dropId,poolId);
+    pool.appendChild(rb);
+    const h=document.getElementById(dropId+'-hint');
+    if(h&&zone.querySelectorAll('.drag-block').length===0) h.style.display='';
+  });
+  // Dragover внутри зоны — показать куда вставим
+  nb.addEventListener('dragover',function(e){
+    e.preventDefault(); e.stopPropagation();
+    if(dragSrc&&dragSrc!==nb){
+      const zone=document.getElementById(dropId);
+      const blocks=Array.from(zone.querySelectorAll('.drag-block'));
+      const srcIdx=blocks.indexOf(dragSrc);
+      const tgtIdx=blocks.indexOf(nb);
+      if(srcIdx>-1&&tgtIdx>-1){
+        // подсветить цель
+        blocks.forEach(b=>b.style.outline='');
+        nb.style.outline='2px solid var(--neon-amber)';
+      }
+    }
+  });
+  nb.addEventListener('dragleave',function(){ nb.style.outline=''; });
+  nb.addEventListener('drop',function(e){
+    e.preventDefault(); e.stopPropagation();
+    nb.style.outline='';
+    const zone=document.getElementById(dropId);
+    if(!dragSrc||dragSrc===nb) return;
+    // Если оба в одной зоне — поменять местами
+    const srcParent=dragSrc.parentElement;
+    const tgtParent=nb.parentElement;
+    if(srcParent===zone&&tgtParent===zone){
+      const blocks=Array.from(zone.querySelectorAll('.drag-block'));
+      const srcIdx=blocks.indexOf(dragSrc);
+      const tgtIdx=blocks.indexOf(nb);
+      if(srcIdx<tgtIdx) zone.insertBefore(dragSrc,nb.nextSibling);
+      else zone.insertBefore(dragSrc,nb);
+    }
+  });
+  return nb;
+}
+
+function handleDrop(ev,dropId,poolId){
+  ev.preventDefault();
+  const zone=document.getElementById(dropId);
+  zone.classList.remove('drag-over');
+  const val=ev.dataTransfer.getData('text/plain');
+  if(!val||!dragSrc) return;
+  // Если блок уже в этой зоне — пропустить (обработано в drop блока)
+  if(dragSrc.parentElement===zone){ dragSrc=null; return; }
+  dragSrc.remove();
+  const hint=document.getElementById(dropId+'-hint');
+  if(hint) hint.style.display='none';
+  const nb=makeDragBlock(val,dragSrc.textContent,dropId,poolId);
+  zone.appendChild(nb); dragSrc=null;
+}
+function getVals(id){ return Array.from(document.querySelectorAll('#'+id+' .drag-block')).map(b=>b.dataset.val); }
+
+/* ===== HELPERS ===== */
+function showFB(id,cls,msg){ const el=document.getElementById(id); el.className='feedback '+cls; el.innerHTML=msg; }
+function showNext(n){
+  const b=document.getElementById('next-'+n);
+  if(b) b.style.display='inline-block';
+  // Отметить модуль как завершённый (все подзадания пройдены)
+  S.completed.add(n);
+  const dot=document.getElementById('dot-'+n);
+  if(dot){
+    dot.classList.add('done');
+    // Сбросить красный если был
+    dot.style.borderColor=''; dot.style.background=''; dot.style.color=''; dot.style.boxShadow='';
+  }
+}
+function dotDone(id){ const d=document.getElementById(id); if(d){d.classList.remove('sb-active');d.classList.add('sb-done');} }
+function dotActive(id){ const d=document.getElementById(id); if(d) d.classList.add('sb-active'); }
+function toggleHint(id){ const el=document.getElementById(id); el.style.display=el.style.display==='block'?'none':'block'; }
+function stars(){
+  for(let i=0;i<5;i++) setTimeout(()=>{
+    const el=document.createElement('div'); el.className='star-anim';
+    el.textContent=['⭐','✨','🌟','💫'][i%4];
+    el.style.left=(15+Math.random()*70)+'vw'; el.style.top='50vh';
+    document.body.appendChild(el); setTimeout(()=>el.remove(),1400);
+  },i*110);
+}
+function lockQ(grpId){
+  document.querySelectorAll('#'+grpId+' .qc').forEach(b=>{ b.onclick=null; b.style.pointerEvents='none'; });
+}
+function lockEb(grpId){
+  document.querySelectorAll('#'+grpId+' .eb').forEach(b=>{ b.onclick=null; b.style.pointerEvents='none'; });
+}
+function hlCorrectQ(grpId){
+  document.querySelectorAll('#'+grpId+' .qc').forEach(b=>{
+    if(b.dataset.correct==='true') b.classList.add('correct');
+  });
+}
+function hlCorrectEb(grpId){
+  document.querySelectorAll('#'+grpId+' .eb').forEach(b=>{
+    if(b.dataset.correct==='true') b.classList.add('ec');
+  });
+}
+function nextTask(hideId,showId,activeDot){
+  if(hideId) document.getElementById(hideId).style.display='none';
+  if(showId){ const el=document.getElementById(showId); if(el){el.style.display='block'; el.scrollIntoView({behavior:'smooth',block:'nearest'});} }
+  if(activeDot) dotActive(activeDot);
+}
+/* Показывает кнопку «Далее» внутри feedback, по клику делает переход */
+function showSubNext(fbId,hideT,showT,activeDot){
+  const fb=document.getElementById(fbId);
+  // Убираем старую кнопку если есть
+  const old=fb.querySelector('.sub-next-btn');
+  if(old) old.remove();
+  const btn=document.createElement('button');
+  btn.className='sub-next-btn';
+  btn.textContent='ДАЛЕЕ →';
+  btn.style.cssText='margin-top:10px;display:block;background:transparent;border:2px solid var(--neon-green);border-radius:8px;padding:8px 20px;font-family:var(--font-head);font-size:11px;font-weight:700;letter-spacing:2px;color:var(--neon-green);cursor:pointer;text-transform:uppercase;transition:all .3s';
+  btn.onmouseover=()=>btn.style.background='rgba(0,255,136,0.1)';
+  btn.onmouseout=()=>btn.style.background='transparent';
+  btn.onclick=()=>{ btn.remove(); nextTask(hideT,showT,activeDot); };
+  fb.appendChild(btn);
+}
+
+/* ===== GENERIC QUIZ (промежуточный) ===== */
+function pickQ(grp,btn,ok,fb,hideT,showT,doneDot,activeDot){
+  lockQ(grp);
+  trackAttempt(grp, ok);
+  if(ok){
+    btn.classList.add('correct');
+    showFB(fb,'success','✅ Правильно! Нажми «Далее» чтобы продолжить.');
+    stars(); dotDone(doneDot); addScore();
+    showSubNext(fb,hideT,showT,activeDot);
+  } else {
+    btn.classList.add('wrong');
+    hlCorrectQ(grp);
+    showFB(fb,'error','❌ Неверно — правильный ответ выделен. Нажми «Далее» чтобы продолжить.');
+    dotDone(doneDot); addScore();
+    showSubNext(fb,hideT,showT,activeDot);
+  }
+}
+
+/* ===== GENERIC QUIZ (финальный) ===== */
+function pickQFin(grp,btn,ok,fb,modN){
+  lockQ(grp);
+  trackAttempt(grp, ok);
+  if(ok){
+    btn.classList.add('correct');
+    showFB(fb,'success','✅ Отлично! Модуль пройден.');
+    stars(); addScore(); showNext(modN);
+  } else {
+    btn.classList.add('wrong');
+    hlCorrectQ(grp);
+    showFB(fb,'error','❌ Неверно — правильный ответ выделен. Двигаемся дальше!');
+    addScore();
+    setTimeout(()=>showNext(modN),1200);
+  }
+}
+
+/* ===== GENERIC ERR (промежуточный) ===== */
+function pickErr(grp,btn,ok,fb,hideT,showT,doneDot,activeDot){
+  lockEb(grp);
+  if(ok){
+    btn.classList.add('ec');
+    showFB(fb,'success','✅ Верно! Нажми «Далее» чтобы продолжить.');
+    stars(); dotDone(doneDot); addScore();
+    showSubNext(fb,hideT,showT,activeDot);
+  } else {
+    btn.classList.add('ew');
+    hlCorrectEb(grp);
+    showFB(fb,'error','❌ Неверно — правильный ответ выделен. Нажми «Далее» чтобы продолжить.');
+    dotDone(doneDot); addScore();
+    showSubNext(fb,hideT,showT,activeDot);
+  }
+}
+
+/* ===== GENERIC ERR (финальный) ===== */
+function pickErrFin(grp,btn,ok,fb,modN){
+  lockEb(grp);
+  if(ok){
+    btn.classList.add('ec');
+    showFB(fb,'success','✅ Точно! Модуль завершён.');
+    stars(); addScore(); showNext(modN);
+  } else {
+    btn.classList.add('ew');
+    hlCorrectEb(grp);
+    showFB(fb,'error','❌ Неверно — правильный ответ выделен. Двигаемся дальше!');
+    addScore();
+    setTimeout(()=>showNext(modN),1200);
+  }
+}
+
+/* ===== DROP промежуточный ===== */
+function checkDropMid(zoneId,expected,fb,hideT,showT,doneDot,activeDot){
+  const v=getVals('drop-'+zoneId);
+  if(v.length<expected.length){ showFB(fb,'error','❌ Перетащи все '+expected.length+' блока!'); return; }
+  if(JSON.stringify(v)===JSON.stringify(expected)){
+    showFB(fb,'success','✅ Правильно! Нажми «Далее».'); stars(); dotDone(doneDot); addScore();
+    showSubNext(fb,hideT,showT,activeDot);
+  } else {
+    showFB(fb,'error','❌ Порядок неправильный. Нажми на блок в зоне чтобы вернуть, затем перетащи снова.');
+    dotDone(doneDot); addScore();
+    showSubNext(fb,hideT,showT,activeDot);
+  }
+}
+
+/* ===== DROP финальный ===== */
+function checkDropFin(zoneId,expected,fb,modN){
+  const v=getVals('drop-'+zoneId);
+  if(v.length<expected.length){ showFB(fb,'error','❌ Перетащи все '+expected.length+' блоков!'); return; }
+  if(JSON.stringify(v)===JSON.stringify(expected)){
+    showFB(fb,'success','✅ Правильно! Модуль пройден.'); stars(); addScore(); showNext(modN);
+  } else {
+    showFB(fb,'error','❌ Порядок неправильный. Нажми на блок чтобы вернуть, затем перетащи снова.');
+    addScore(); showNext(modN);
+  }
+}
+
+/* ===== МОДУЛЬ 1 ===== */
+function checkDrop11(){
+  const v=getVals('drop-1-1');
+  if(v.length<3){ showFB('fb-1','error','❌ Перетащи все 3 блока!'); return; }
+  if(JSON.stringify(v)===JSON.stringify(['a','b','c'])){
+    showFB('fb-1','success','✅ Правильно! Python выполнит строки именно сверху вниз. Нажми «Далее».'); stars(); dotDone('m1s1'); addScore();
+    showSubNext('fb-1','m1t1','m1t2','m1s2');
+  } else {
+    showFB('fb-1','error','❌ Порядок неправильный. Нажми на блок чтобы вернуть и попробуй снова.');
+    dotDone('m1s1'); addScore();
+    showSubNext('fb-1','m1t1','m1t2','m1s2');
+  }
+}
+
+/* ===== МОДУЛЬ 2 ===== */
+function checkCode(inputId,re,fb,hideT,showT,doneDot,activeDot,hint){
+  const v=document.getElementById(inputId).value.trim();
+  if(re.test(v)){
+    showFB(fb,'success','✅ Правильно! Нажми «Далее».'); stars(); dotDone(doneDot); addScore();
+    showSubNext(fb,hideT,showT,activeDot);
+  } else {
+    showFB(fb,'error','❌ Почти! Проверь синтаксис. Подсказка: '+hint);
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   PYTHON SIMULATOR ENGINE
+   Парсит простой Python-код и исполняет его в браузере.
+   Поддерживает: переменные, int(), str(), print(), input(),
+   арифметику (+,-,*,/,//,%,**), конкатенацию строк.
+   ═══════════════════════════════════════════════════════════ */
+
+/* runSim(simId, textareaId, inputs, fbId, opts)
+   inputs: [{label,type}] — список переменных для ввода
+   opts.onSuccess — колбэк при успехе
+   opts.mustOutput — требуется хоть один print
+   opts.expectOutput — ожидаемый вывод (строка) для сравнения */
+const SIM_REGISTRY = {}; // хранит {inputs, opts} по simId
+
+function runSim(simId, taId, inputs, fbId, opts){
+  SIM_REGISTRY[simId] = {inputs, fbId, taId, opts};
+  const code = document.getElementById(taId).value.trim();
+  if(!code){ showFB(fbId,'error','❌ Сначала напиши код!'); return; }
+
+  const taskId = opts.taskId || simId;
+  // Парсинг синтаксиса
+  const syntaxErr = checkSyntax(code);
+  if(syntaxErr){
+    trackAttempt(taskId, false);
+    renderSimResult(simId, null, null, syntaxErr);
+    showFB(fbId,'error','❌ Ошибка синтаксиса: ' + syntaxErr);
+    return;
+  }
+
+  // Если есть input() — нужно собрать значения от пользователя
+  const inputCount = (code.match(/input\s*\(/g)||[]).length;
+  if(inputCount > 0 && inputs.length > 0){
+    // Показываем форму ввода
+    showSimInputForm(simId, taId, code, inputs, fbId, opts);
+  } else {
+    // Запускаем сразу без ввода
+    execCode(simId, code, [], fbId, opts);
+  }
+}
+
+/* Форма ввода значений перед запуском */
+function showSimInputForm(simId, taId, code, inputs, fbId, opts){
+  // Сохранить в реестр (на случай если runSim не сохранил - перезапись)
+  SIM_REGISTRY[simId] = {inputs, fbId, taId, opts};
+  const wrap = document.getElementById(simId);
+  wrap.classList.add('visible');
+
+  // Собрать промпты из input("...") в коде пользователя
+  const questions = [];
+  const re = /input\s*\(\s*["']([^"']*)["']\s*\)/g;
+  let m;
+  while((m=re.exec(code))!==null) questions.push(m[1]);
+
+  let html = `<div class="idle-window" style="margin-top:8px">
+    <div class="idle-topbar"><span>Python 3.11 Shell — Ввод данных</span><span>▶ Run</span></div>
+    <div style="padding:12px;font-family:var(--font-mono);font-size:14px">`;
+
+  inputs.forEach((inp,i)=>{
+    // Приоритет: label из определения задания (всегда правильный),
+    // затем в скобках — что написал пользователь в коде (может быть неверным)
+    const userPrompt = questions[i] ? questions[i].replace(/:\s*$/, '').trim() : null;
+    const labelText = inp.label + ': ';
+    // Показываем label из задания; если пользователь написал что-то другое — подсказываем
+    const showExtra = userPrompt && userPrompt !== inp.label && userPrompt !== inp.label+':' ? ` <span style="color:#5a7a99;font-size:12px">(ты написал: «${escHtml(userPrompt)}»)</span>` : '';
+    html += `<div style="margin-bottom:10px">
+      <span style="color:#50fa7b">${escHtml(labelText)}</span>${showExtra}
+      <input id="${simId}-inp-${i}" type="${inp.type==='int'?'number':'text'}"
+        placeholder="${inp.type==='int'?'введи число...':'введи текст...'}"
+        style="background:#0a1220;border:1px solid rgba(0,212,255,0.4);border-radius:4px;padding:4px 10px;color:#ffb86c;font-family:var(--font-mono);font-size:14px;outline:none;width:180px;margin-left:8px"
+        onkeydown="if(event.key==='Enter'){document.getElementById('${simId}-runbtn').click()}">
+    </div>`;
+  });
+
+  html += `</div>
+    <div style="padding:8px 12px;border-top:1px solid #3a3a5c;background:#161628">
+      <button id="${simId}-runbtn" class="sim-run-btn" style="padding:7px 18px;font-size:12px"
+        onclick="collectAndExec('${simId}','${taId}','${fbId}')">
+        ▶ ЗАПУСТИТЬ
+      </button>
+    </div>
+  </div>`;
+  wrap.innerHTML = html;
+  // Фокус на первый input
+  setTimeout(()=>{ const f=document.getElementById(simId+'-inp-0'); if(f) f.focus(); },100);
+}
+
+function collectAndExec(simId, taId, fbId){
+  const reg = SIM_REGISTRY[simId] || {};
+  const inputs = reg.inputs || [];
+  const opts = reg.opts || {};
+  const code = document.getElementById(taId).value.trim();
+  const vals = [];
+  for(let i=0;i<inputs.length;i++){
+    const el = document.getElementById(simId+'-inp-'+i);
+    if(!el) break;
+    const v = el.value.trim();
+    if(v===''){
+      showFB(fbId,'error','❌ Заполни все поля ввода!');
+      el.style.borderColor='var(--neon-pink)';
+      return;
+    }
+    if(inputs[i].type==='int' && isNaN(Number(v))){
+      showFB(fbId,'error','❌ Поле «'+inputs[i].label+'» должно быть числом!');
+      el.style.borderColor='var(--neon-pink)';
+      return;
+    }
+    vals.push(v);
+  }
+  execCode(simId, code, vals, fbId, opts);
+}
+
+/* Выполнение кода */
+function execCode(simId, code, inputVals, fbId, opts){
+  const taskId = opts.taskId || simId;
+  try {
+    const result = pyEval(code, inputVals);
+    const output = result.output;
+    const errors = result.errors;
+
+    if(errors.length > 0){
+      trackAttempt(taskId, false);
+      renderSimResult(simId, inputVals, null, errors[0]);
+      showFB(fbId,'error','❌ Ошибка выполнения: ' + errors[0]);
+      return;
+    }
+
+    renderSimResult(simId, inputVals, output, null);
+
+    // Проверка ожидаемого вывода
+    if(opts.expectOutput !== undefined){
+      if(output.trim() !== String(opts.expectOutput).trim()){
+        trackAttempt(taskId, false);
+        showFB(fbId,'error','❌ Программа вывела «'+output.trim()+'», а должна «'+opts.expectOutput+'». Проверь формулу!');
+        return;
+      }
+    }
+    // Проверка что был хоть один вывод
+    if(opts.mustOutput && !output.trim()){
+      trackAttempt(taskId, false);
+      showFB(fbId,'error','❌ Программа ничего не вывела! Не забудь print(...)');
+      return;
+    }
+
+    // Всё ок
+    trackAttempt(taskId, true);
+    if(opts.onSuccess) opts.onSuccess();
+
+  } catch(e){
+    trackAttempt(taskId, false);
+    renderSimResult(simId, inputVals, null, e.message);
+    showFB(fbId,'error','❌ Ошибка: ' + e.message);
+  }
+}
+
+/* Отрисовка результата в IDLE-окне */
+function renderSimResult(simId, inputVals, output, error){
+  const wrap = document.getElementById(simId);
+  wrap.classList.add('visible');
+  let inputHtml = '';
+  if(inputVals && inputVals.length){
+    inputVals.forEach(v=>{
+      inputHtml += `<div><span class="oi">${escHtml(String(v))}</span></div>`;
+    });
+  }
+  let bodyHtml = inputHtml;
+  if(output !== null && output !== undefined){
+    const lines = String(output).split('\n').filter((_,i,a)=>i<a.length-1||_.trim());
+    lines.forEach(l=>{ bodyHtml += `<div><span class="or">${escHtml(l)}</span></div>`; });
+  }
+  if(error){
+    bodyHtml += `<div><span class="oe">Traceback (most recent call last):</span></div>`;
+    bodyHtml += `<div><span class="oe">&nbsp;&nbsp;${escHtml(error)}</span></div>`;
+  }
+  wrap.innerHTML = `<div class="idle-window" style="margin-top:8px">
+    <div class="idle-topbar">
+      <span>Python 3.11 Shell — Результат</span>
+      <span style="color:${error?'#ff5555':'#50fa7b'}">${error?'❌ Error':'✅ OK'}</span>
+    </div>
+    <div class="idle-output">${bodyHtml||'<span style="color:#5a7a99">(нет вывода)</span>'}</div>
+  </div>`;
+}
+
+function escHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+/* ─── Проверка синтаксиса ─── */
+function checkSyntax(code){
+  const lines = code.split('\n');
+  for(let i=0;i<lines.length;i++){
+    const line = lines[i].trim();
+    if(!line || line.startsWith('#')) continue;
+    let depth=0, inStr=false, strCh='';
+    for(let j=0;j<line.length;j++){
+      const ch=line[j];
+      if(inStr){ if(ch===strCh) inStr=false; continue; }
+      if(ch==='"'||ch==="'"){ inStr=true; strCh=ch; continue; }
+      if(ch==='(') depth++; else if(ch===')') depth--;
+    }
+    if(depth!==0) return `Строка ${i+1}: непарные скобки — открытых: ${depth>0?depth:0}, лишних закрытий: ${depth<0?-depth:0}`;
+    if(/^print\s+[^(]/.test(line)) return `Строка ${i+1}: после print нужны скобки — print(...)`;
+    if(/^Print\s*\(/.test(line)) return `Строка ${i+1}: пиши маленькими — print, не Print`;
+    if(/^Input\s*\(/.test(line)) return `Строка ${i+1}: пиши маленькими — input, не Input`;
+    // Отсутствует пробел вокруг = — допустимо, не ошибка
+  }
+  return null;
+}
+
+/* ─── Интерпретатор Python ─── */
+function pyEval(code, inputVals){
+  const vars   = {};
+  const output = [];
+  const errors = [];
+  let   inputIdx = 0;
+
+  const getInput = () => {
+    if(inputIdx < inputVals.length) return String(inputVals[inputIdx++]);
+    throw new Error('не хватает входных данных для input()');
+  };
+
+  for(let li=0; li<code.split('\n').length; li++){
+    const line = code.split('\n')[li].trim();
+    if(!line || line.startsWith('#')) continue;
+    try {
+      // print(...)
+      if(/^print\s*\(/.test(line)){
+        const inner = extractArgs(line, 'print');
+        const parts = splitTop(inner).map(p => String(evalE(p.trim(), vars, getInput)));
+        output.push(parts.join(' '));
+        continue;
+      }
+      // varname = expr  (без пробелов тоже работает: x=5)
+      const asgn = line.match(/^([A-Za-zА-Яа-яёЁ_]\w*)\s*=\s*(.+)$/);
+      if(asgn){
+        vars[asgn[1]] = evalE(asgn[2].trim(), vars, getInput);
+        continue;
+      }
+      // Просто вызов без вывода — пропускаем (input() без присваивания)
+      if(/^input\s*\(/.test(line)){ getInput(); continue; }
+
+      errors.push(`Строка ${li+1}: непонятная команда — «${line}»`);
+      break;
+    } catch(e){
+      errors.push(`Строка ${li+1}: ${e.message}`);
+      break;
+    }
+  }
+  return { output: output.join('\n')+(output.length?'\n':''), errors };
+}
+
+/* Вычислить одно выражение */
+function evalE(expr, vars, getInput){
+  expr = expr.trim();
+  if(expr==='') return '';
+
+  // int(expr)
+  if(/^int\s*\(/.test(expr)){
+    const v = evalE(extractArgs(expr,'int'), vars, getInput);
+    const n = parseInt(String(v), 10);
+    if(isNaN(n)) throw new Error(`int() не может перевести «${v}» в число`);
+    return n;
+  }
+  // float(expr)
+  if(/^float\s*\(/.test(expr)){
+    const v = evalE(extractArgs(expr,'float'), vars, getInput);
+    const n = parseFloat(String(v));
+    if(isNaN(n)) throw new Error(`float() не может перевести «${v}» в число`);
+    return n;
+  }
+  // str(expr)
+  if(/^str\s*\(/.test(expr)){
+    return String(evalE(extractArgs(expr,'str'), vars, getInput));
+  }
+  // input("prompt")
+  if(/^input\s*\(/.test(expr)){
+    return getInput();
+  }
+  // строка "..." или '...'
+  const strM = expr.match(/^"([^"]*)"$/) || expr.match(/^'([^']*)'$/);
+  if(strM) return strM[1];
+
+  // число
+  if(/^-?\d+(\.\d+)?$/.test(expr)) return Number(expr);
+
+  // несколько аргументов через запятую (для print внутри)
+  const parts = splitTop(expr);
+  if(parts.length > 1){
+    return parts.map(p=>evalE(p.trim(), vars, getInput)).join(' ');
+  }
+
+  // конкатенация / арифметика — разбиваем на токены
+  return evalArith(expr, vars, getInput);
+}
+
+/* Арифметика и конкатенация строк */
+function evalArith(expr, vars, getInput){
+  // Токенизируем: числа, строки, имена, операторы, скобки
+  const tokens = tokenize(expr);
+  if(!tokens) throw new Error(`не удалось разобрать: «${expr}»`);
+
+  // Вычислим значение каждого атома
+  const values = evalTokens(tokens, vars, getInput);
+  return values;
+}
+
+function tokenize(expr){
+  const toks=[];
+  let i=0;
+  while(i<expr.length){
+    const ch=expr[i];
+    if(ch===' '||ch==='\t'){i++;continue;}
+    // строка
+    if(ch==='"'||ch==="'"){
+      let s='',q=ch; i++;
+      while(i<expr.length&&expr[i]!==q){s+=expr[i];i++;}
+      i++; toks.push({t:'str',v:s}); continue;
+    }
+    // число (с необязательным минусом в начале)
+    if(/\d/.test(ch)||(ch==='-'&&toks.length===0)){
+      let s=ch; i++;
+      while(i<expr.length&&/[\d.]/.test(expr[i])){ s+=expr[i]; i++; }
+      toks.push({t:'num',v:Number(s)}); continue;
+    }
+    // имя переменной / функция
+    if(/[A-Za-zА-Яа-яёЁ_]/.test(ch)){
+      let s=''; while(i<expr.length&&/[\wА-Яа-яёЁ]/.test(expr[i])){ s+=expr[i]; i++; }
+      toks.push({t:'name',v:s}); continue;
+    }
+    // ** должен идти раньше *
+    if(ch==='*'&&expr[i+1]==='*'){toks.push({t:'op',v:'**'});i+=2;continue;}
+    if('+-*/%'.includes(ch)){toks.push({t:'op',v:ch});i++;continue;}
+    if(ch==='('){toks.push({t:'lp'});i++;continue;}
+    if(ch===')'){toks.push({t:'rp'});i++;continue;}
+    if(ch===','){toks.push({t:'comma'});i++;continue;}
+    throw new Error(`неизвестный символ «${ch}» в выражении «${expr}»`);
+  }
+  return toks;
+}
+
+/* Рекурсивный вычислитель токенов (простой Pratt-parser) */
+function evalTokens(toks, vars, getInput){
+  let pos=0;
+  function peek(){ return toks[pos]; }
+  function consume(){ return toks[pos++]; }
+
+  function parseExpr(minPrec=0){
+    let left = parsePrimary();
+    while(true){
+      const op = peek();
+      if(!op||op.t!=='op') break;
+      const prec = opPrec(op.v);
+      if(prec<=minPrec) break;
+      consume();
+      const right = parseExpr(prec);
+      left = applyOp(op.v, left, right);
+    }
+    return left;
+  }
+
+  function parsePrimary(){
+    const tok = peek();
+    if(!tok) throw new Error('неожиданный конец выражения');
+    // унарный минус
+    if(tok.t==='op'&&tok.v==='-'){ consume(); return -parsePrimary(); }
+    if(tok.t==='num'){ consume(); return tok.v; }
+    if(tok.t==='str'){ consume(); return tok.v; }
+    if(tok.t==='lp'){
+      consume();
+      const v=parseExpr();
+      if(peek()&&peek().t==='rp') consume();
+      return v;
+    }
+    if(tok.t==='name'){
+      consume();
+      const name=tok.v;
+      // вызов функции
+      if(peek()&&peek().t==='lp'){
+        consume(); // (
+        const args=[];
+        while(!(peek()&&peek().t==='rp')){
+          args.push(parseExpr());
+          if(peek()&&peek().t==='comma') consume();
+        }
+        if(peek()&&peek().t==='rp') consume();
+        // поддерживаем int/str/float/input/print
+        if(name==='int'){
+          const n=parseInt(String(args[0]),10);
+          if(isNaN(n)) throw new Error(`int() получил не число: «${args[0]}»`);
+          return n;
+        }
+        if(name==='str') return String(args[0]);
+        if(name==='float'){
+          const n=parseFloat(String(args[0]));
+          if(isNaN(n)) throw new Error(`float() получил не число: «${args[0]}»`);
+          return n;
+        }
+        if(name==='input') return getInput();
+        if(name==='print') return args.join(' '); // внутри выражения редко, но пусть работает
+        throw new Error(`функция «${name}» не поддерживается`);
+      }
+      // переменная
+      if(name in vars) return vars[name];
+      throw new Error(`переменная «${name}» не определена — сначала задай её через =`);
+    }
+    throw new Error(`неожиданный токен «${JSON.stringify(tok)}»`);
+  }
+
+  const result = parseExpr();
+  return result;
+}
+
+function opPrec(op){ return {'+':1,'-':1,'*':2,'/':2,'%':2,'**':3}[op]||0; }
+
+function applyOp(op, a, b){
+  if(op==='+'){
+    // конкатенация если хоть один строка
+    if(typeof a==='string'||typeof b==='string') return String(a)+String(b);
+    return a+b;
+  }
+  if(op==='-') return a-b;
+  if(op==='*') return a*b;
+  if(op==='/') return a/b;
+  if(op==='%') return ((a%b)+b)%b;
+  if(op==='**') return Math.pow(a,b);
+  throw new Error(`неизвестный оператор «${op}»`);
+}
+
+/* Извлечь аргументы функции: int(input("x")) -> 'input("x")' */
+function extractArgs(s, fname){
+  const fi = s.indexOf(fname);
+  if(fi<0) return '';
+  let i = fi+fname.length;
+  while(i<s.length && s[i]!=='(') i++;
+  if(i>=s.length) return '';
+  let depth=1; i++;
+  const begin=i;
+  while(i<s.length && depth>0){
+    if(s[i]==='(') depth++;
+    else if(s[i]===')') depth--;
+    i++;
+  }
+  return s.slice(begin, i-1);
+}
+
+/* Разбить по запятым верхнего уровня */
+function splitTop(s){
+  const parts=[]; let depth=0,cur='',inStr=false,strCh='';
+  for(let i=0;i<s.length;i++){
+    const ch=s[i];
+    if(inStr){ cur+=ch; if(ch===strCh) inStr=false; continue; }
+    if(ch==='"'||ch==="'"){ inStr=true; strCh=ch; cur+=ch; continue; }
+    if(ch==='(') depth++;
+    else if(ch===')') depth--;
+    else if(ch===',' && depth===0){ parts.push(cur); cur=''; continue; }
+    cur+=ch;
+  }
+  parts.push(cur);
+  return parts;
+}
+
+/* ===== МОДУЛЬ 2 task2 ===== */
+function runSim22(){
+  runSim('sim-2-2','inp-2-2',[],'fb-2',{
+    mustOutput:true,
+    expectOutput:'Python',
+    onSuccess:function(){
+      showFB('fb-2','success','✅ Правильно! Python выведен на экран. Нажми «Далее».');
+      stars(); dotDone('m2s2'); addScore();
+      showSubNext('fb-2','m2t2','m2t3','m2s3');
+    }
+  });
+}
+function checkCode22(){
+  const v=document.getElementById('inp-2-2').value.trim();
+  const ok=/^print\s*\(\s*["']Python["']\s*\)\s*$/.test(v);
+  if(ok){
+    showFB('fb-2','success','✅ Правильно! Нажми «Далее».');
+    stars(); dotDone('m2s2'); addScore();
+    showSubNext('fb-2','m2t2','m2t3','m2s3');
+  } else {
+    showFB('fb-2','error','❌ Почти! Нужно: print("Python") — кавычки и скобки обязательны.');
+  }
+}
+
+/* ===== МОДУЛЬ 3 ===== */
+function checkDrop31(){
+  const v=getVals('drop-3-1');
+  if(v.length<2){ showFB('fb-3','error','❌ Перетащи 2 блока!'); return; }
+  if(v[0]==='assign'&&v[1]==='print_var'){
+    showFB('fb-3','success','✅ Правильно! Сначала создаём переменную, потом выводим. Нажми «Далее».'); stars(); dotDone('m3s1'); addScore();
+    showSubNext('fb-3','m3t1','m3t2','m3s2');
+  } else if(v.includes('print_str')){
+    showFB('fb-3','error','❌ print("city") выведет слово «city», а не значение переменной. Нужен print(city) без кавычек.');
+    dotDone('m3s1'); addScore(); showSubNext('fb-3','m3t1','m3t2','m3s2');
+  } else {
+    showFB('fb-3','error','❌ Порядок не тот: сначала создай переменную (=), потом выведи.');
+    dotDone('m3s1'); addScore(); showSubNext('fb-3','m3t1','m3t2','m3s2');
+  }
+}
+function checkCode33(){
+  const v=document.getElementById('inp-3-3').value.trim().toLowerCase();
+  if((v.includes('school')||v.includes('школа'))&&v.includes('=')&&v.includes('print')){
+    showFB('fb-3','success','✅ Отлично! Переменная создана и выведена.'); stars(); dotDone('m3s3'); addScore(); showNext(3);
+  } else {
+    showFB('fb-3','error','❌ Нужны 2 строки: school = "..." и print(school). Загляни в подсказку!');
+  }
+}
+
+/* ===== МОДУЛЬ 4 ===== */
+function startIdle4(){
+  document.getElementById('idle4-start').style.display='none';
+  const out=document.getElementById('idle-4-out');
+  out.innerHTML='<div class="op">&gt;&gt;&gt; </div><div><span class="oi">Как тебя зовут? </span></div>';
+  const row=document.getElementById('idle-4-row');
+  row.style.display='flex';
+  const inp=document.getElementById('idle-4-inp');
+  inp.value=''; inp.focus();
+}
+function runIdle4(){
+  if(S.i4done) return;
+  const val=document.getElementById('idle-4-inp').value.trim();
+  if(!val){ showFB('fb-4','error','❌ Введи имя!'); return; }
+  S.i4done=true;
+  const out=document.getElementById('idle-4-out');
+  document.getElementById('idle-4-row').style.display='none';
+  out.innerHTML+=`<div><span class="oi">${val}</span></div><div><span class="or">Привет, ${val}! Добро пожаловать в Python!</span></div>`;
+  showFB('fb-4','success',`✅ Программа получила имя «${val}» и ответила. Именно так работает input()! Нажми «Далее».`);
+  stars(); dotDone('m4s1'); addScore(); showSubNext('fb-4','m4t1','m4t2','m4s2');
+}
+
+/* ===== МОДУЛЬ 5 ===== */
+function fixParen51(){
+  if(S.p5done) return; S.p5done=true;
+  const ep=document.getElementById('ep1');
+  ep.style.color='var(--neon-green)'; ep.style.textDecoration='line-through'; ep.style.cursor='default'; ep.onclick=null;
+  showFB('fb-5','success','✅ Лишняя скобка найдена! Нажми «Далее».');
+  stars(); dotDone('m5s1'); addScore(); showSubNext('fb-5','m5t1','m5t2','m5s2');
+}
+
+/* ===== МОДУЛЬ 7 ===== */
+function checkCode72(){
+  const v=document.getElementById('inp-7-2').value.trim();
+  if(/print\s*\(\s*17\s*%\s*5\s*\)/.test(v)){
+    showFB('fb-7','success','✅ Правильно! 17 % 5 = 2. Оператор % — остаток от деления. Нажми «Далее».'); stars(); dotDone('m7s2'); addScore();
+    showSubNext('fb-7','m7t2','m7t3','m7s3');
+  } else if(v.includes('%')){
+    showFB('fb-7','error','❌ Почти! Нужно именно print(17 % 5)');
+  } else {
+    showFB('fb-7','error','❌ Используй оператор %. Пример: print(17 % 5)');
+  }
+}
+
+/* ===== МОДУЛЬ 8 ===== */
+function checkDrop81(){
+  const v=getVals('drop-8-1');
+  if(v.length<5){ showFB('fb-8','error','❌ Перетащи все 5 шагов!'); return; }
+  if(JSON.stringify(v)===JSON.stringify(['a','b','c','d','e'])){
+    showFB('fb-8','success','✅ Идеально! Алгоритм 5 пальцев — твой инструмент для любой задачи. Нажми «Далее».');
+    stars(); dotDone('m8s1'); addScore(); showSubNext('fb-8','m8t1','m8t2','m8s2');
+    ['fc-1','fc-2','fc-3','fc-4','fc-5'].forEach(id=>document.getElementById(id).classList.add('done-step'));
+  } else {
+    showFB('fb-8','error','❌ Порядок неправильный. Подсказка: Дано → Найти → Формула → Код → Запуск.');
+    dotDone('m8s1'); addScore(); showSubNext('fb-8','m8t1','m8t2','m8s2');
+  }
+}
+function checkCode83(){
+  const v=document.getElementById('inp-8-3').value.trim().toLowerCase();
+  const ok=v.includes('int(input')&&v.includes('*')&&v.includes('print')&&v.includes('a')&&v.includes('b');
+  if(ok){
+    showFB('fb-8','success','✅ Программа написана правильно!'); stars(); dotDone('m8s3'); addScore(); showNext(8);
+  } else {
+    const m=[];
+    if(!v.includes('int(input')) m.push('int(input(...))');
+    if(!v.includes('*')) m.push('умножение a * b');
+    if(!v.includes('print')) m.push('print(...)');
+    showFB('fb-8','error','❌ Не хватает: '+m.join(', ')+'. Загляни в подсказку!');
+  }
+}
+
+/* ===== МОДУЛЬ 9 ===== */
+function checkCode91(){
+  const v=document.getElementById('inp-9-1').value.trim().toLowerCase();
+  const ok=v.includes('input')&&v.includes('int(input')&&v.includes('100')&&v.includes('print');
+  if(ok){
+    showFB('fb-9','success','✅ Программа готова! Все элементы на месте. Нажми «Далее».'); stars(); dotDone('m9s1'); addScore();
+    showSubNext('fb-9','m9t1','m9t2','m9s2');
+  } else {
+    const m=[];
+    if(!v.includes('input')) m.push('input()');
+    if(!v.includes('int(')) m.push('int()');
+    if(!v.includes('100')) m.push('вычисление 100 - age');
+    if(!v.includes('print')) m.push('print()');
+    showFB('fb-9','error','❌ Не хватает: '+m.join(', '));
+  }
+}
+function startIdle9(){
+  document.getElementById('idle9-start').style.display='none';
+  const out=document.getElementById('idle-9-out');
+  out.innerHTML='<div class="op">&gt;&gt;&gt; </div><div><span class="oi">Введи цену товара: </span></div>';
+  const row=document.getElementById('idle-9-row');
+  row.style.display='flex';
+  const inp=document.getElementById('idle-9-inp');
+  inp.value=''; inp.focus();
+}
+function runIdle9(){
+  if(S.i9done) return;
+  const val=parseInt(document.getElementById('idle-9-inp').value);
+  if(!val||val<=0){ showFB('fb-9','error','❌ Введи положительное число!'); return; }
+  S.i9done=true;
+  const out=document.getElementById('idle-9-out');
+  document.getElementById('idle-9-row').style.display='none';
+  const disc=Math.round(val*0.8);
+  out.innerHTML+=`<div><span class="oi">${val}</span></div><div><span class="or">Цена со скидкой 20%: ${disc} руб.</span></div>`;
+  showFB('fb-9','success',`✅ Программа посчитала: ${val} × 0.8 = ${disc} руб. Именно так работает Python! Нажми «Далее».`);
+  stars(); dotDone('m9s2'); addScore(); showSubNext('fb-9','m9t2','m9t3','m9s3');
+}
+function checkCode93(){
+  const v=document.getElementById('inp-9-3').value.trim().toLowerCase();
+  const inputs=(v.match(/int\(input/g)||[]).length;
+  const hasPrint=v.includes('print')&&v.includes('+');
+  if(inputs>=3&&hasPrint){
+    showFB('fb-9','success','✅ Программа «Периметр» готова! Три ввода + вычисление + вывод.'); stars(); dotDone('m9s3'); addScore(); showNext(9);
+  } else {
+    const m=[];
+    if(inputs<3) m.push('три int(input(...))');
+    if(!hasPrint) m.push('print(a + b + c)');
+    showFB('fb-9','error','❌ Не хватает: '+m.join(', '));
+  }
+}
+
+/* ===== FINAL CHECK + SUCCESS ===== */
+function checkAndShowSuccess(){
+  // Отметить модуль 10 завершённым
+  S.completed.add(10);
+  document.getElementById('dot-10').classList.add('done');
+
+  // Найти незавершённые модули
+  const missing=[];
+  for(let i=1;i<=10;i++){
+    if(!S.completed.has(i)) missing.push(i);
+  }
+
+  if(missing.length===0){
+    // Всё выполнено — показать результаты
+    showSuccess();
+    return;
+  }
+
+  // Есть пропущенные — подсветить красным и показать предупреждение
+  // Сбросить все dot-стили сначала
+  for(let i=1;i<=10;i++){
+    const d=document.getElementById('dot-'+i);
+    if(missing.includes(i)){
+      d.classList.remove('done','active');
+      d.style.borderColor='var(--neon-pink)';
+      d.style.background='rgba(255,45,120,0.18)';
+      d.style.color='var(--neon-pink)';
+      d.style.boxShadow='0 0 10px rgba(255,45,120,0.5)';
+      d.title='Модуль '+i+' не завершён — нажми чтобы открыть';
+    }
+  }
+
+  // Показать предупреждение внутри модуля 10
+  const fb=document.getElementById('fb-10');
+  fb.className='feedback error';
+  fb.innerHTML='❌ Не все модули завершены! Пропущены: '
+    + missing.map(n=>`<span onclick="jumpToModule(${n})" style="cursor:pointer;text-decoration:underline;font-weight:bold;margin:0 4px">Модуль ${n}</span>`).join(', ')
+    + '.<br>Нажми на красный кружок с цифрой или на название модуля выше — выполни задания и возвращайся сюда.';
+  fb.style.display='block';
+
+  // Показать и прокрутить к точкам
+  document.getElementById('module-dots').scrollIntoView({behavior:'smooth',block:'center'});
+}
+
+/* ===== SUCCESS ===== */
+function showSuccess(){
+  document.getElementById('mod-10').classList.remove('active');
+  document.getElementById('dot-10').classList.remove('active');
+  document.getElementById('dot-10').classList.add('done');
+  const sc=document.getElementById('success-screen');
+  sc.style.display='block';
+
+  const fs=calcFinalScore();
+  document.getElementById('final-score').textContent=fs.score+' / '+fs.max;
+
+  // Таблица деталей
+  if(fs.details&&fs.details.length>0){
+    let html='<div style="margin:16px auto 24px;max-width:500px;text-align:left">';
+    html+='<div style="font-family:var(--font-mono);font-size:12px;color:var(--text-dim);margin-bottom:10px;letter-spacing:2px;text-transform:uppercase">📊 Детали по заданиям:</div>';
+    fs.details.forEach(d=>{
+      const col=d.points===3?'var(--neon-green)':d.points===2?'var(--neon-amber)':d.points===1?'#ff9944':'var(--neon-pink)';
+      const icon=d.solved?(d.attempts===1?'⭐':d.attempts===2?'✅':'🔄'):'❌';
+      const lbl=d.solved?(d.attempts===1?'С первой попытки':d.attempts===2?'Со второй попытки':'С '+d.attempts+' попытки'):'Не решено';
+      html+=`<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 12px;margin-bottom:5px;background:rgba(0,0,0,0.3);border-radius:6px;border-left:3px solid ${col}">
+        <span style="font-family:var(--font-mono);font-size:13px;color:${col}">${icon} ${d.id}</span>
+        <span style="font-size:13px;color:${col}">${lbl} <strong>+${d.points}</strong></span>
+      </div>`;
+    });
+    html+='</div>';
+    const sd=document.getElementById('score-details');
+    if(sd) sd.innerHTML=html;
+  }
+
+  let rank,msg;
+  if(fs.score>=9){rank='⭐ PYTHON MASTER ⭐';msg='Блестяще! Большинство заданий с первой попытки. Готов к условиям, циклам и функциям!';}
+  else if(fs.score>=8){rank='🔷 JUNIOR CODER 🔷';msg='Отличный результат! Основы Python освоены хорошо. Продолжай практиковаться!';}
+  else if(fs.score>=7){rank='🟡 TRAINEE 🟡';msg='Хорошо! Некоторые задания потребовали несколько попыток — главное, что справился!';}
+  else {rank='🌱 НАЧИНАЮЩИЙ 🌱';msg='Хорошее начало! Пройди модули ещё раз — с каждым разом будет лучше.';}
+  document.getElementById('rank-badge').textContent=rank;
+  document.getElementById('final-msg').textContent=msg;
+  for(let i=0;i<20;i++) setTimeout(()=>stars(),i*200);
+  sc.scrollIntoView({behavior:'smooth'});
+}
+// F5 — запустить программу если фокус в редакторе, иначе блокировать перезагрузку
+document.addEventListener('keydown', function(e){
+  if(e.key === 'F5'){
+    e.preventDefault();
+    e.stopPropagation();
+    // Ищем активный sim-run-btn в текущем видимом модуле
+    const active = document.querySelector('.module-card.active');
+    if(active){
+      // Сначала попробуем найти кнопку запуска симулятора
+      const simBtn = active.querySelector('.sim-run-btn:not([id$="-runbtn"])');
+      if(simBtn){ simBtn.click(); return false; }
+      // Или кнопку в форме ввода
+      const formBtn = active.querySelector('[id$="-runbtn"]');
+      if(formBtn){ formBtn.click(); return false; }
+    }
+    return false;
+  }
+  if((e.ctrlKey && e.key === 'r') || (e.metaKey && e.key === 'r')){
+    e.preventDefault();
+    e.stopPropagation();
+    return false;
+  }
+});
+</script>
+</body>
+</html>
